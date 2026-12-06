@@ -61,9 +61,19 @@ chart_contract() {
     fi
     run_uv python -m samovar_dev.chart_contract "$dist"
 }
+dashboard_cases() {
+    # Development check against the neighbour samovar-data; skipped only when that directory is not there.
+    local platform="$repo_root/../samovar-data"
+    if [[ ! -d "$platform" ]]; then
+        printf 'SKIP (no %s) ' "$platform"
+        return 0
+    fi
+    python3 -B "$repo_root/scripts/dashboard_schema_fixture.py" --check "$platform"
+}
 if ((!lint_only)); then
     run_step 'pytest' run_uv pytest tests -q
     run_step 'chart contract (local samovar-chart dist)' chart_contract
+    run_step 'dashboard cases (copy equals local samovar-data)' dashboard_cases
 fi
 
 if ((failed)); then
