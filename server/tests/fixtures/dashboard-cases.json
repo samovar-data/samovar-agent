@@ -1,0 +1,3079 @@
+{
+ "platform_commit": "138f2adb",
+ "rules": {
+  "schema_version": "version is 1",
+  "schema_kind": "kind is one of the widget kinds",
+  "schema_extra_field": "a widget takes only its own fields",
+  "schema_id_pattern": "a filter or tab id is a lowercase word (letters, digits, _; up to 30)",
+  "schema_dataset_id": "a dataset id is ds_ and 1 to 28 lowercase letters, digits, _",
+  "schema_widgets_total_max": "at most 16 widgets in all",
+  "schema_tabs_max": "at most 6 tabs",
+  "schema_filters_max": "at most 20 filters",
+  "schema_datasets_max": "at most 4 datasets",
+  "period_allowed": "period_days is 7, 30 or 90",
+  "widget_ids_unique": "widget ids are unique",
+  "filter_ids_unique": "filter ids are unique",
+  "dataset_ids_unique": "dataset ids are unique",
+  "tab_ids_unique": "tab ids are unique",
+  "widget_without_tab": "with tabs declared, every widget has a tab from them",
+  "tabs_not_declared": "a widget has a tab, but no tabs are declared",
+  "tab_without_widget": "every declared tab has a widget",
+  "widgets_max_untabbed": "at most 8 widgets without tabs",
+  "tab_widgets_max": "at most 8 widgets on a tab",
+  "spec_size": "the specification is at most 32 KB (32768 bytes of compact JSON with the empty fields written out; an empty datasets is not counted)",
+  "filter_id_is_date": "a filter id is not from, to, prev_from, prev_to",
+  "filter_undeclared": "a {id:column} placeholder in the code of a widget names a declared filter",
+  "filter_column_shape": "the column of a placeholder is like status_id or l.status_id",
+  "filter_unused": "every filter is used by some widget as {id:column} in its code",
+  "placeholder_in_quotes": "a placeholder of a declared filter stands in the code, not inside a string or a comment (the cabinet refuses it; the server does not check)",
+  "filter_options_placeholder": "options_sql of a filter holds no {id:column}",
+  "dataset_placeholder": "the sql of a dataset holds no {id:column}",
+  "dataset_unused": "every dataset is read by some widget as a whole name in the code (a comment, a string, a longer name or table.name is not a read)",
+  "dataset_reads_dataset": "a dataset reads the tables, not another dataset",
+  "good_kind": "good is only for the number kind",
+  "lines_not_in_y": "lines are columns listed in y",
+  "right_axis_not_in_y": "right_axis are columns listed in y",
+  "lines_kind": "lines is only for the combo kind",
+  "right_axis_kind": "right_axis is only for the line, area, bar and combo kinds",
+  "percent_conditions": "percent is only with stacked, for the bar, barh and area kinds",
+  "percent_right_axis": "percent and right_axis do not go together",
+  "combo_two_y": "a combo has at least two columns in y",
+  "column_name_length": "x, series and every y column are names of 1 to 100 characters (the cabinet refuses it; the server checks only the length of x and series and not the empty name)"
+ },
+ "notes": {
+  "known_gaps": "sides that judge this case wrongly today; their tests assert the wrong verdict, so closing a gap turns the test red until the side is removed from the list",
+  "cabinet_cleans": "the cabinet drops the unfitting field on purpose and takes the case (the server then gets the cleaned specification); not a gap of the cabinet"
+ },
+ "cases": [
+  {
+   "name": "a minimal dashboard",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "period 7 days",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 7,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "period 90 days",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 90,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "period 14 days is not allowed",
+   "accept": false,
+   "rule": "period_allowed",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 14,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "period 31 days is not allowed",
+   "accept": false,
+   "rule": "period_allowed",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 31,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "schema: version 2",
+   "accept": false,
+   "rule": "schema_version",
+   "spec": {
+    "version": 2,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "schema: unknown kind",
+   "accept": false,
+   "rule": "schema_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "radar",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "schema: unknown field in a widget",
+   "accept": false,
+   "rule": "schema_extra_field",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "color": "red"
+     }
+    ]
+   }
+  },
+  {
+   "name": "schema: filter id with a capital",
+   "accept": false,
+   "rule": "schema_id_pattern",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "Stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "schema: dataset id without ds_",
+   "accept": false,
+   "rule": "schema_dataset_id",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM visits",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "visits",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "widget ids are unique",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "widget ids repeat",
+   "accept": false,
+   "rule": "widget_ids_unique",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "filter ids repeat",
+   "accept": false,
+   "rule": "filter_ids_unique",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "dataset ids repeat",
+   "accept": false,
+   "rule": "dataset_ids_unique",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_a",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "tab ids repeat",
+   "accept": false,
+   "rule": "tab_ids_unique",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     },
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "two tabs, a widget on each",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "a"
+     },
+     {
+      "id": "w2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "b"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "a",
+      "title": "Вкладка a"
+     },
+     {
+      "id": "b",
+      "title": "Вкладка b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "tabs declared and a widget without a tab",
+   "accept": false,
+   "rule": "widget_without_tab",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "a"
+     },
+     {
+      "id": "w2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ],
+    "tabs": [
+     {
+      "id": "a",
+      "title": "Вкладка a"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a widget on a tab nobody declared",
+   "accept": false,
+   "rule": "widget_without_tab",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "zz"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "a",
+      "title": "Вкладка a"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a widget has a tab, no tabs declared",
+   "accept": false,
+   "rule": "tabs_not_declared",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "a"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a tab without a widget",
+   "accept": false,
+   "rule": "tab_without_widget",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "a"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "a",
+      "title": "Вкладка a"
+     },
+     {
+      "id": "b",
+      "title": "Вкладка b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "8 widgets without tabs",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "9 widgets without tabs",
+   "accept": false,
+   "rule": "widgets_max_untabbed",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w8",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "8 widgets on a tab, 16 in all",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w1_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "t0",
+      "title": "Вкладка t0"
+     },
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "9 widgets on one tab",
+   "accept": false,
+   "rule": "tab_widgets_max",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_8",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "x",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "t0",
+      "title": "Вкладка t0"
+     },
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "17 widgets in all",
+   "accept": false,
+   "rule": "schema_widgets_total_max",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w0_7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w1_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_2",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_3",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_4",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_5",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_6",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w1_7",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "x",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "t0",
+      "title": "Вкладка t0"
+     },
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "6 tabs",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w1_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w2_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t2"
+     },
+     {
+      "id": "w3_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t3"
+     },
+     {
+      "id": "w4_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t4"
+     },
+     {
+      "id": "w5_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t5"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "t0",
+      "title": "Вкладка t0"
+     },
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     },
+     {
+      "id": "t2",
+      "title": "Вкладка t2"
+     },
+     {
+      "id": "t3",
+      "title": "Вкладка t3"
+     },
+     {
+      "id": "t4",
+      "title": "Вкладка t4"
+     },
+     {
+      "id": "t5",
+      "title": "Вкладка t5"
+     }
+    ]
+   }
+  },
+  {
+   "name": "7 tabs",
+   "accept": false,
+   "rule": "schema_tabs_max",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t0"
+     },
+     {
+      "id": "w1_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t1"
+     },
+     {
+      "id": "w2_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t2"
+     },
+     {
+      "id": "w3_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t3"
+     },
+     {
+      "id": "w4_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t4"
+     },
+     {
+      "id": "w5_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t5"
+     },
+     {
+      "id": "w6_0",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "tab": "t6"
+     }
+    ],
+    "tabs": [
+     {
+      "id": "t0",
+      "title": "Вкладка t0"
+     },
+     {
+      "id": "t1",
+      "title": "Вкладка t1"
+     },
+     {
+      "id": "t2",
+      "title": "Вкладка t2"
+     },
+     {
+      "id": "t3",
+      "title": "Вкладка t3"
+     },
+     {
+      "id": "t4",
+      "title": "Вкладка t4"
+     },
+     {
+      "id": "t5",
+      "title": "Вкладка t5"
+     },
+     {
+      "id": "t6",
+      "title": "Вкладка t6"
+     }
+    ]
+   }
+  },
+  {
+   "name": "20 filters",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "{f0:c} AND {f1:c} AND {f2:c} AND {f3:c} AND {f4:c} AND {f5:c} AND {f6:c} AND {f7:c} AND {f8:c} AND {f9:c} AND {f10:c} AND {f11:c} AND {f12:c} AND {f13:c} AND {f14:c} AND {f15:c} AND {f16:c} AND {f17:c} AND {f18:c} AND {f19:c}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "f0",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f1",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f2",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f3",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f4",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f5",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f6",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f7",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f8",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f9",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f10",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f11",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f12",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f13",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f14",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f15",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f16",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f17",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f18",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f19",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "21 filters",
+   "accept": false,
+   "rule": "schema_filters_max",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "{f0:c} AND {f1:c} AND {f2:c} AND {f3:c} AND {f4:c} AND {f5:c} AND {f6:c} AND {f7:c} AND {f8:c} AND {f9:c} AND {f10:c} AND {f11:c} AND {f12:c} AND {f13:c} AND {f14:c} AND {f15:c} AND {f16:c} AND {f17:c} AND {f18:c} AND {f19:c} AND {f20:c}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "f0",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f1",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f2",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f3",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f4",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f5",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f6",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f7",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f8",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f9",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f10",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f11",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f12",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f13",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f14",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f15",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f16",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f17",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f18",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f19",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "f20",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "4 datasets",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_a ds_b ds_c ds_d",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_b",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_c",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_d",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "5 datasets",
+   "accept": false,
+   "rule": "schema_datasets_max",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_a ds_b ds_c ds_d ds_e",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_b",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_c",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_d",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_e",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter used in the code of a widget",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter named like a date",
+   "accept": false,
+   "rule": "filter_id_is_date",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {from:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "from",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a placeholder of an undeclared filter",
+   "accept": false,
+   "rule": "filter_undeclared",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter nobody uses",
+   "accept": false,
+   "rule": "filter_unused",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a column with a table prefix",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:deals.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a column that is not a name",
+   "accept": false,
+   "rule": "filter_column_shape",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:Status-Id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an undeclared placeholder in a string is plain text",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} AND note = '{zz:c}'",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an undeclared placeholder in a comment is plain text",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- {zz:c}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a DuckDB struct literal is not a placeholder",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} AND {'a': 1} IS NOT NULL",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared placeholder also in a string",
+   "accept": false,
+   "rule": "placeholder_in_quotes",
+   "known_gaps": [
+    "server"
+   ],
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id} AND note = '{stage:c}'",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declared placeholder also in a comment",
+   "accept": false,
+   "rule": "placeholder_in_quotes",
+   "known_gaps": [
+    "server"
+   ],
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id} /* {stage:c} */",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a list placeholder in options_sql",
+   "accept": false,
+   "rule": "filter_options_placeholder",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "other",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE {stage:status_id}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a list placeholder in a dataset",
+   "accept": false,
+   "rule": "dataset_placeholder",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id} AND ds_a IS NULL",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt BETWEEN {from} AND {to}"
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT 1 FROM t WHERE {stage:c}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "dates in options_sql",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT count(*) AS value FROM mart.deals l WHERE l.dt BETWEEN {from} AND {to} AND {stage:l.status_id}",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "filters": [
+     {
+      "id": "stage",
+      "title": "Этап",
+      "options_sql": "SELECT status AS value FROM mart.deals WHERE dt >= {prev_from}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dataset read by a widget",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_a",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dataset read by no widget",
+   "accept": false,
+   "rule": "dataset_unused",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dataset named only in a comment",
+   "accept": false,
+   "rule": "dataset_unused",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- ds_a",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dataset named only in a string",
+   "accept": false,
+   "rule": "dataset_unused",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} AND x = 'ds_a'",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a longer name is not a read of the dataset",
+   "accept": false,
+   "rule": "dataset_unused",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_ab",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a column of another table is not a read",
+   "accept": false,
+   "rule": "dataset_unused",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM t.ds_a",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "two datasets read the tables",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_a ds_b",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_b",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dataset reads a dataset",
+   "accept": false,
+   "rule": "dataset_reads_dataset",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value FROM ds_a ds_b",
+      "y": [
+       "value"
+      ]
+     }
+    ],
+    "datasets": [
+     {
+      "id": "ds_a",
+      "sql": "SELECT dt, visits FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}"
+     },
+     {
+      "id": "ds_b",
+      "sql": "SELECT dt FROM ds_a"
+     }
+    ]
+   }
+  },
+  {
+   "name": "good on a number",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "good": "up"
+     }
+    ]
+   }
+  },
+  {
+   "name": "good on a line",
+   "accept": false,
+   "rule": "good_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value"
+      ],
+      "x": "dt",
+      "good": "up"
+     }
+    ]
+   }
+  },
+  {
+   "name": "lines of a combo are in y",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "combo",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "lines": [
+       "a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "lines name a column outside y",
+   "accept": false,
+   "rule": "lines_not_in_y",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "combo",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "lines": [
+       "c"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "right_axis names a column outside y",
+   "accept": false,
+   "rule": "right_axis_not_in_y",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a"
+      ],
+      "x": "dt",
+      "right_axis": [
+       "c"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "lines on a bar",
+   "accept": false,
+   "rule": "lines_kind",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "bar",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "lines": [
+       "a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "right_axis on a line",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "right_axis": [
+       "b"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "right_axis on a pie",
+   "accept": false,
+   "rule": "right_axis_kind",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "pie",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a"
+      ],
+      "x": "dt",
+      "right_axis": [
+       "a"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "percent of a stacked bar",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "bar",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "stacked": true,
+      "percent": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "percent without stacked",
+   "accept": false,
+   "rule": "percent_conditions",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "bar",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "percent": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "percent of a stacked line",
+   "accept": false,
+   "rule": "percent_conditions",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "stacked": true,
+      "percent": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "percent with right_axis",
+   "accept": false,
+   "rule": "percent_right_axis",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "bar",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt",
+      "stacked": true,
+      "percent": true,
+      "right_axis": [
+       "b"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a combo of two columns",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "combo",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a",
+       "b"
+      ],
+      "x": "dt"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a combo of one column",
+   "accept": false,
+   "rule": "combo_two_y",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "combo",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a"
+      ],
+      "x": "dt"
+     }
+    ]
+   },
+   "known_gaps": [
+    "cabinet"
+   ]
+  },
+  {
+   "name": "an empty x column name",
+   "accept": false,
+   "rule": "column_name_length",
+   "known_gaps": [
+    "server"
+   ],
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a"
+      ],
+      "x": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "a y column name over 100 characters",
+   "accept": false,
+   "rule": "column_name_length",
+   "known_gaps": [
+    "server"
+   ],
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "x": "dt"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a specification of exactly 32 KB",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w1",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w2",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w3",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w4",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w5",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w6",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w7",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a specification one byte over 32 KB",
+   "accept": false,
+   "rule": "spec_size",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w0",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w1",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w2",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w3",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w4",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w5",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w6",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+      "y": [
+       "value",
+       "previous"
+      ]
+     },
+     {
+      "id": "w7",
+      "title": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to} -- жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжx",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
