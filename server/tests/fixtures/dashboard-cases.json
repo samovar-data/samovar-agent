@@ -1,5 +1,5 @@
 {
- "platform_commit": "138f2adb",
+ "platform_commit": "c536caf5",
  "rules": {
   "schema_version": "version is 1",
   "schema_kind": "kind is one of the widget kinds",
@@ -25,7 +25,7 @@
   "filter_undeclared": "a {id:column} placeholder in the code of a widget names a declared filter",
   "filter_column_shape": "the column of a placeholder is like status_id or l.status_id",
   "filter_unused": "every filter is used by some widget as {id:column} in its code",
-  "placeholder_in_quotes": "a placeholder of a declared filter stands in the code, not inside a string or a comment (the cabinet refuses it; the server does not check)",
+  "placeholder_in_quotes": "a placeholder of a declared filter stands in the code, not inside a string or a comment",
   "filter_options_placeholder": "options_sql of a filter holds no {id:column}",
   "dataset_placeholder": "the sql of a dataset holds no {id:column}",
   "dataset_unused": "every dataset is read by some widget as a whole name in the code (a comment, a string, a longer name or table.name is not a read)",
@@ -38,7 +38,7 @@
   "percent_conditions": "percent is only with stacked, for the bar, barh and area kinds",
   "percent_right_axis": "percent and right_axis do not go together",
   "combo_two_y": "a combo has at least two columns in y",
-  "column_name_length": "x, series and every y column are names of 1 to 100 characters (the cabinet refuses it; the server checks only the length of x and series and not the empty name)"
+  "column_name_length": "x, series and every y column are names of 1 to 100 characters"
  },
  "notes": {
   "known_gaps": "sides that judge this case wrongly today; their tests assert the wrong verdict, so closing a gap turns the test red until the side is removed from the list",
@@ -2113,9 +2113,6 @@
    "name": "a declared placeholder also in a string",
    "accept": false,
    "rule": "placeholder_in_quotes",
-   "known_gaps": [
-    "server"
-   ],
    "spec": {
     "version": 1,
     "title": "Трафик",
@@ -2144,9 +2141,6 @@
    "name": "a declared placeholder also in a comment",
    "accept": false,
    "rule": "placeholder_in_quotes",
-   "known_gaps": [
-    "server"
-   ],
    "spec": {
     "version": 1,
     "title": "Трафик",
@@ -2837,18 +2831,12 @@
       "x": "dt"
      }
     ]
-   },
-   "known_gaps": [
-    "cabinet"
-   ]
+   }
   },
   {
    "name": "an empty x column name",
    "accept": false,
    "rule": "column_name_length",
-   "known_gaps": [
-    "server"
-   ],
    "spec": {
     "version": 1,
     "title": "Трафик",
@@ -2868,12 +2856,32 @@
    }
   },
   {
+   "name": "an empty series column name",
+   "accept": false,
+   "rule": "column_name_length",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "line",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "a"
+      ],
+      "x": "dt",
+      "series": ""
+     }
+    ]
+   }
+  },
+  {
    "name": "a y column name over 100 characters",
    "accept": false,
    "rule": "column_name_length",
-   "known_gaps": [
-    "server"
-   ],
    "spec": {
     "version": 1,
     "title": "Трафик",
