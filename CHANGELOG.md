@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-06)
 
 - `make_dashboard`: the model hands in a dashboard in the platform's format (`DashboardSpec`); the plugin checks its
   form against the platform's JSON Schema (`GET /api/v1/public/dashboard-schema`, once per process, same host as the

@@ -6,7 +6,7 @@ traffic last week?" and get a checked SQL query, a table, a chart and an export 
 The agent is a local [MCP](https://modelcontextprotocol.io) server plus skills. MVP: a Claude Code plugin. Planned:
 a Codex plugin over the same server and a chat in the Samovar Data cabinet.
 
-> **Status: 0.2.0, pre-release.** The agent reads your data with your own read-only S3 key from the cabinet and the
+> **Status: 0.2.0.** The agent reads your data with your own read-only S3 key from the cabinet and the
 > table descriptions from the platform's public catalog; the platform needs no change for it.
 
 ## Русский кратко

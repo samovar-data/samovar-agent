@@ -1,5 +1,5 @@
 {
-  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at 138f2adb.",
+  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at c536caf5.",
   "$defs": {
     "DashboardDataset": {
       "additionalProperties": false,
