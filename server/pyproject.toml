@@ -12,6 +12,8 @@ dependencies = [
     # Already a mandatory dependency of mcp; declared because chart payloads are checked against the JSON Schema
     # published with the pinned samovar-chart version.
     "jsonschema>=4.20,<5",
+    # Already a mandatory dependency of jsonschema; declared because the dashboard rules catch its `Unresolvable`.
+    "referencing>=0.28.4,<1",
     "openpyxl>=3.1.5,<4",
 ]
 

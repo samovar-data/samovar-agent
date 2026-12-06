@@ -23,6 +23,7 @@ from samovar_agent.charts.dist import ChartLibrary, DistPin
 from samovar_agent.charts.page import ChartPage
 from samovar_agent.charts.theme import bundled_theme
 from samovar_agent.domain.catalog import Catalog
+from samovar_agent.domain.dashboard import DashboardSchema
 from samovar_agent.engine.duckdb_engine import EngineFactory, EngineLimits
 from samovar_agent.engine.parser import SqlParser
 from samovar_agent.engine.platform import duckdb_platform
@@ -35,13 +36,14 @@ from samovar_agent.guard.sql_guard import SqlGuard
 from samovar_agent.mcp_server import build_server
 from samovar_agent.phone_home import assert_no_telemetry, disable_mcp_telemetry
 from samovar_agent.ports.clock import Clock
+from samovar_agent.ports.document import DocumentSource
 from samovar_agent.ports.http import HttpClient
 from samovar_agent.ports.session import DataSessionProvider
 from samovar_agent.redact import RedactingFilter, Redactor
 from samovar_agent.service.analyst import AnalystService, ServiceConfig
-from samovar_agent.service.catalog_cache import CatalogCache
 from samovar_agent.service.data_access import DataAccess
 from samovar_agent.service.data_day import DataDay
+from samovar_agent.service.document_cache import DocumentCache
 from samovar_agent.service.results import ResultStore
 from samovar_agent.settings import DEFAULT_TIMEZONE, DataMode, Settings
 
@@ -104,13 +106,17 @@ def build(
     engines: EngineFactory | None = None,
     chart_pin: DistPin | None = None,
     demo_pin: DemoSnapshot | None = None,
+    schema_source: DocumentSource[DashboardSchema] | None = None,
 ) -> Application:
     """Wires the application; `clock`, the catalog `http` client, `engines`, the chart library pin and the demo
-    snapshot pin are replaced only by tests."""
+    snapshot pin and the dashboard schema source are replaced only by tests."""
     queries = Queries.load()
     wall: Clock = clock or SystemClock()
     api_http = http or UrllibHttpClient(API_TIMEOUT_SECONDS, API_MAX_BYTES)
-    catalog = CatalogCache(document_source(settings.catalog_url, api_http, Catalog))
+    catalog = DocumentCache(document_source(settings.catalog_url, api_http, Catalog))
+    dashboard_schema = DocumentCache(
+        schema_source or document_source(settings.dashboard_schema_url, api_http, DashboardSchema)
+    )
     data_day = DataDay(wall, settings.timezone_override, DEFAULT_TIMEZONE)
     today = data_day.today
     platform = duckdb_platform(queries)
@@ -155,6 +161,7 @@ def build(
             setup_command=setup_command(settings),
         ),
         catalog=catalog,
+        dashboard_schema=dashboard_schema,
         data_day=data_day,
         data=data,
         guard=guard,
@@ -163,6 +170,7 @@ def build(
         chart_library=chart_library,
         writers=WRITERS,
         extensions=installer,
+        queries=queries,
         clock=wall,
         new_id=lambda: uuid.uuid4().hex,
     )

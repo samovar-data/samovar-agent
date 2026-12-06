@@ -1,0 +1,301 @@
+{
+  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at c9155b58.",
+  "$defs": {
+    "DashboardDataset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Имя набора, уникальное в дашборде; виджет читает его как таблицу: FROM ds_имя.",
+          "pattern": "^ds_[a-z0-9_]{1,28}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "sql": {
+          "description": "Один SELECT по таблицам данных (перечислите нужные колонки, не *); даты – {from}, {to}, {prev_from}, {prev_to}, плейсхолдеров списков и других наборов нет. Кабинет создаёт из него временную таблицу, не больше 1000000 строк, и считает по ней виджеты; пересоздаёт при смене периода. Сервер SQL не разбирает.",
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Sql",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sql"
+      ],
+      "title": "DashboardDataset",
+      "type": "object"
+    },
+    "DashboardFilter": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Имя списка, уникальное в дашборде; не from, to, prev_from, prev_to. В sql виджета – {id:колонка}.",
+          "maxLength": 30,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "options_sql": {
+          "description": "Один SELECT с колонкой value (текст или целое, не NULL) и, по желанию, label; допустимы {from}, {to}, {prev_from}, {prev_to}, а {id:колонка} другого списка нет. Сервер SQL не разбирает: его выполняет кабинет, берёт не больше 1000 значений.",
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Options Sql",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "options_sql"
+      ],
+      "title": "DashboardFilter",
+      "type": "object"
+    },
+    "DashboardTab": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Имя вкладки, уникальное в дашборде.",
+          "maxLength": 30,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "DashboardTab",
+      "type": "object"
+    },
+    "DashboardWidget": {
+      "additionalProperties": false,
+      "properties": {
+        "good": {
+          "anyOf": [
+            {
+              "enum": [
+                "up",
+                "down"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Только у number: какой рост хорош (up – рост, down – падение); без поля – нейтрально.",
+          "title": "Good"
+        },
+        "id": {
+          "description": "Номер виджета внутри дашборда, уникальный.",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/WidgetKind"
+        },
+        "lines": {
+          "default": [],
+          "description": "Только у combo: какие из y рисуются линиями, остальные – столбцами.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Lines",
+          "type": "array"
+        },
+        "percent": {
+          "default": false,
+          "description": "Доли 100 %: только вместе со stacked у bar, barh, area.",
+          "title": "Percent",
+          "type": "boolean"
+        },
+        "right_axis": {
+          "default": [],
+          "description": "Какие из y идут по правой оси; у line, area, bar, combo.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Right Axis",
+          "type": "array"
+        },
+        "series": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Series"
+        },
+        "sql": {
+          "description": "Один SELECT; даты – {from}, {to}, {prev_from}, {prev_to}; условие списка – {id:колонка} (id списка из filters), кабинет подставит `колонка IN (...)` или TRUE. Сервер SQL не разбирает: его проверяет и выполняет кабинет, в закрытом DuckDB автора.",
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Sql",
+          "type": "string"
+        },
+        "stacked": {
+          "default": false,
+          "title": "Stacked",
+          "type": "boolean"
+        },
+        "tab": {
+          "anyOf": [
+            {
+              "maxLength": 30,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "id вкладки из spec.tabs; обязателен у каждого виджета, когда вкладки есть, и не пишется без них.",
+          "title": "Tab"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Колонка оси X (графики).",
+          "title": "X"
+        },
+        "y": {
+          "default": [],
+          "description": "Колонки значений; у number – значение и прошлое.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Y",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "sql"
+      ],
+      "title": "DashboardWidget",
+      "type": "object"
+    },
+    "WidgetKind": {
+      "enum": [
+        "number",
+        "line",
+        "area",
+        "bar",
+        "barh",
+        "scatter",
+        "pie",
+        "table",
+        "combo",
+        "donut"
+      ],
+      "title": "WidgetKind",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "datasets": {
+      "default": [],
+      "description": "Наборы данных: общая выборка, из которой читают несколько виджетов; каждый нужен хотя бы одному виджету. Делайте набор, только если строк заведомо немного.",
+      "items": {
+        "$ref": "#/$defs/DashboardDataset"
+      },
+      "maxItems": 4,
+      "title": "Datasets",
+      "type": "array"
+    },
+    "filters": {
+      "default": [],
+      "description": "Списки значений над дашбордом: выбор пересчитывает виджеты с {id:колонка} в sql.",
+      "items": {
+        "$ref": "#/$defs/DashboardFilter"
+      },
+      "maxItems": 20,
+      "title": "Filters",
+      "type": "array"
+    },
+    "period_days": {
+      "description": "Период, дней: 7, 30, 90.",
+      "title": "Period Days",
+      "type": "integer"
+    },
+    "tabs": {
+      "default": [],
+      "description": "Вкладки по порядку. Пусто – один экран; иначе у каждого виджета tab из этого списка, и на каждой вкладке есть виджет.",
+      "items": {
+        "$ref": "#/$defs/DashboardTab"
+      },
+      "maxItems": 6,
+      "title": "Tabs",
+      "type": "array"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "widgets": {
+      "description": "До 8 без вкладок; с вкладками – до 8 на вкладку и до 16 всего; порядок на вкладке – порядок здесь.",
+      "items": {
+        "$ref": "#/$defs/DashboardWidget"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "title": "Widgets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "title",
+    "period_days",
+    "widgets"
+  ],
+  "title": "DashboardSpec",
+  "type": "object"
+}

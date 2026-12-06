@@ -73,6 +73,27 @@ class MakeChartOutput(Model):
     data_mode: str = Field(description=DATA_MODE)
 
 
+class DashboardPart(Model):
+    kind: str = Field(description='"widget", "filter" (its options_sql) or "dataset".')
+    id: str
+    rows: int
+    truncated: bool = Field(
+        description="More rows than the plugin reads for a check (a dataset: no more than 1 000 000)."
+    )
+    columns: list[str]
+
+
+class MakeDashboardOutput(Model):
+    path: str = Field(description="The export file to import in the cabinet; nothing is saved to the platform.")
+    title: str
+    period_from: date = Field(description="First day of the period every query was run for (the default period).")
+    period_to: date
+    parts: list[DashboardPart] = Field(description="What each widget, filter list and dataset returned.")
+    import_steps: str
+    catalog_version: str
+    data_mode: str = Field(description=DATA_MODE)
+
+
 class ExportOutput(Model):
     query_id: str
     path: str

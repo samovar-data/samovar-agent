@@ -22,6 +22,8 @@ def load_sql_files(cls: type[T], package: str) -> T:
 class Queries:
     attach: str
     attached: str
+    dataset_count: str
+    dataset_cte: str
     load_extension: str
     lock: str
     object_size: str
@@ -35,6 +37,7 @@ class Queries:
     text_timestamps: str
     use: str
     views: str
+    with_datasets: str
     wrap_query: str
 
     @classmethod

@@ -3,7 +3,7 @@
 import functools
 import logging
 from collections.abc import Callable
-from typing import Annotated, ParamSpec, TypeVar
+from typing import Annotated, Any, ParamSpec, TypeVar
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -17,6 +17,7 @@ from samovar_agent.domain.tools import (
     ExportFormat,
     ExportOutput,
     MakeChartOutput,
+    MakeDashboardOutput,
     RunQueryOutput,
     StatusOutput,
 )
@@ -28,7 +29,9 @@ INSTRUCTIONS = (
     "Samovar Data analyst tools over the client's own data. Always call describe_data first, write DuckDB SQL only "
     "against the views it lists (day bounds as DATE literals on tables with a dt column; versioned tables have none, "
     "prefer their *_current views for the current state), show the SQL and the catalog version "
-    "with every answer, and say plainly when the data cannot answer the question."
+    "with every answer, and say plainly when the data cannot answer the question. When the user asks for a dashboard "
+    "of several visuals, call make_dashboard: it checks the specification and every query and writes a file the "
+    "user imports in the Samovar Data cabinet (it saves nothing to the platform itself)."
 )
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 WRITES_FILES = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
@@ -100,6 +103,24 @@ def build_server(service: AnalystService, redactor: Redactor, version: str) -> M
         return service.make_chart(query_id, spec)
 
     @guard
+    def make_dashboard(
+        spec: Annotated[
+            dict[str, Any],
+            Field(
+                description="A dashboard specification in the platform's format (DashboardSpec): version 1, title, "
+                "period_days (7, 30 or 90), widgets [{id, title, kind, sql, x, y, series, ...}], optional tabs, "
+                "filters and datasets. Dates in sql are {from}, {to}, {prev_from}, {prev_to}; a list condition is "
+                "{filter_id:column}. The skill describes the rules."
+            ),
+        ],
+    ) -> MakeDashboardOutput:
+        """Check a dashboard specification (form by the platform's schema, cross rules, every widget, dataset and
+        filter query through the SQL guard and the engine for the default period, result against the widget's kind
+        and axes) and, only if all pass, write an export file {"format": "samovar-dashboard", "version": 1, "spec"}
+        for "Import from file" in the cabinet. Nothing is saved to the platform. Errors are listed per widget."""
+        return service.make_dashboard(spec)
+
+    @guard
     def export(query_id: str, format: ExportFormat) -> ExportOutput:
         """Export the full result of a stored query (re-run up to the export limit) as CSV, JSON or XLSX, with the SQL
         saved next to it."""
@@ -113,6 +134,7 @@ def build_server(service: AnalystService, redactor: Redactor, version: str) -> M
     server.add_tool(describe_data, annotations=READ_ONLY, structured_output=True)
     server.add_tool(run_query, annotations=READ_ONLY, structured_output=True)
     server.add_tool(make_chart, annotations=WRITES_FILES, structured_output=True)
+    server.add_tool(make_dashboard, annotations=WRITES_FILES, structured_output=True)
     server.add_tool(export, annotations=WRITES_FILES, structured_output=True)
     server.add_tool(status, annotations=READ_ONLY, structured_output=True)
     return server
