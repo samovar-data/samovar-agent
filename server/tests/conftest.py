@@ -5,9 +5,12 @@ from pathlib import Path
 import pytest
 
 from samovar_agent.adapters.demo_session import DemoSnapshot
+from samovar_agent.adapters.document_source import FileDocumentSource
 from samovar_agent.composition import Application, build
 from samovar_agent.domain.catalog import Catalog
+from samovar_agent.domain.dashboard import DashboardSchema
 from samovar_agent.engine.duckdb_engine import EngineFactory
+from samovar_agent.ports.document import DocumentSource
 from samovar_agent.ports.http import HttpClient
 from samovar_agent.settings import DataMode, S3Key, Settings
 from samovar_dev.tenant_fixture import CATALOG, build_fixture
@@ -15,6 +18,7 @@ from tests.fakes.chart_dist import write_dist
 from tests.fakes.clock import FixedClock
 
 REPO = Path(__file__).resolve().parents[2]
+SCHEMA = Path(__file__).resolve().parent / "fixtures" / "dashboard-schema.json"
 TODAY = datetime(2026, 10, 22, 9, 0, tzinfo=UTC)
 
 
@@ -50,11 +54,15 @@ def build_app(
     engines: EngineFactory | None = None,
     install_charts: bool = True,
     demo_pin: DemoSnapshot | None = None,
+    schema_source: DocumentSource[DashboardSchema] | None = None,
+    schema_over_http: bool = False,
 ) -> Application:
     """The real composition with the test clock and the stub chart library (installed unless told otherwise)."""
     assert settings.chart_dist_dir is not None
     pin = write_dist(settings.chart_dist_dir)
-    app = build(settings, lambda message: None, FixedClock(TODAY), http, engines, pin, demo_pin)
+    # the platform has no schema route yet: a file of the fixture stands for it unless the test goes over HTTP
+    schema = None if schema_over_http else schema_source or FileDocumentSource(SCHEMA, DashboardSchema)
+    app = build(settings, lambda message: None, FixedClock(TODAY), http, engines, pin, demo_pin, schema)
     if install_charts:
         app.chart_library.install()
     return app

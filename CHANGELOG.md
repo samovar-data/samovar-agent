@@ -2,6 +2,14 @@
 
 ## 0.2.0 (unreleased)
 
+- `make_dashboard`: the model hands in a dashboard in the platform's format (`DashboardSpec`); the plugin checks its
+  form against the platform's JSON Schema (`GET /api/v1/public/dashboard-schema`, once per process, same host as the
+  catalog), the cross rules,
+  and runs every widget, filter list and dataset query through the SQL guard and the engine for the default period;
+  results are matched with the widget kind and axes. Only a fully passing dashboard is written, as an import file
+  `{"format": "samovar-dashboard", "version": 1, "spec": ...}` for the cabinet's "Import from file". Nothing is saved
+  to the platform. The schema address comes only from the platform URL; a schema that is missing or unusable is a clear refusal. The `samovar-analyst` skill and the server instructions
+  explain when and how to build a dashboard.
 - Versioned (SCD2) tables without a day column, such as Google Sheets: the SQL guard asks for no day bounds on
   detail views the catalog lists without a `dt` day column (views only in the mapping still need `dt`); the `*_current` views are ordinary catalog views. The
   analyst skill and the server instructions explain versions (`_version_at`, `deleted`, the state at a moment).

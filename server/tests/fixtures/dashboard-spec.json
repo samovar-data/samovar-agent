@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "Трафик чайной",
+  "period_days": 7,
+  "filters": [
+    {
+      "id": "device",
+      "title": "Устройство",
+      "options_sql": "SELECT device AS value, device AS label FROM mart.yandex_metrika_logs_api__traffic_daily WHERE dt BETWEEN {from} AND {to} GROUP BY device ORDER BY device"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "ds_traffic",
+      "sql": "SELECT dt, device, visits FROM mart.yandex_metrika_logs_api__traffic_daily WHERE dt BETWEEN {from} AND {to}"
+    }
+  ],
+  "widgets": [
+    {
+      "id": "visits",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS visits FROM ds_traffic WHERE {device:device}",
+      "y": [
+        "visits"
+      ],
+      "good": "up"
+    },
+    {
+      "id": "by_day",
+      "title": "Визиты по дням",
+      "kind": "line",
+      "sql": "SELECT dt, sum(visits) AS visits FROM ds_traffic WHERE {device:device} GROUP BY dt ORDER BY dt",
+      "x": "dt",
+      "y": [
+        "visits"
+      ]
+    },
+    {
+      "id": "by_device",
+      "title": "По устройствам",
+      "kind": "bar",
+      "sql": "SELECT device, sum(visits) AS visits FROM mart.yandex_metrika_logs_api__traffic_daily WHERE dt BETWEEN {from} AND {to} AND {device:device} GROUP BY device ORDER BY device",
+      "x": "device",
+      "y": [
+        "visits"
+      ]
+    }
+  ]
+}

@@ -43,3 +43,7 @@ class UnknownResult(SamovarError):
 
 class ExtensionError(SamovarError):
     """An extension is missing, unknown for this platform, or failed its checksum."""
+
+
+class DashboardRejected(SamovarError):
+    """The dashboard specification does not pass the checks; the message lists every problem by widget."""

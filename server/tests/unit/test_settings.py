@@ -30,6 +30,18 @@ def test_the_catalog_follows_the_platform_url_unless_set() -> None:
     assert settings({"SAMOVAR_CATALOG_URL": "file:///x/catalog.json"}).catalog_url == "file:///x/catalog.json"
 
 
+@pytest.mark.parametrize(
+    ("env", "schema_url"),
+    [
+        ({}, "https://samovardata.ru/api/v1/public/dashboard-schema"),
+        ({"SAMOVAR_API_URL": "https://host/prefix"}, "https://host/prefix/api/v1/public/dashboard-schema"),
+        ({"SAMOVAR_CATALOG_URL": "file:///work/catalog.json"}, "file:///work/dashboard-schema.json"),
+    ],
+)
+def test_the_dashboard_schema_is_read_beside_the_catalog(env: dict[str, str], schema_url: str) -> None:
+    assert settings(env).dashboard_schema_url == schema_url
+
+
 def test_plugin_root_comes_from_the_plugin_when_given() -> None:
     assert settings({"SAMOVAR_PLUGIN_ROOT": "/plugins/samovar"}).plugin_root == Path("/plugins/samovar")
 

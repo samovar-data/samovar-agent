@@ -41,7 +41,10 @@ version, the steps to reproduce and the impact. We acknowledge reports within a 
     Python build from GitHub (python-build-standalone);
   - `samovar-agent setup` only: `extensions.duckdb.org` (the pinned DuckDB extensions) and `global.s3.cloud.ru`
     (the pinned samovar-chart library in the `samovar-data-static` bucket);
-  - while answering: the platform URL (`GET /api/v1/catalog`, public, no credentials sent) and the configured S3
+  - while answering: the platform URL (`GET /api/v1/catalog`, public, no credentials sent; and, when
+    `make_dashboard` is called (kept for the process after the first good answer, asked again after an error or a document that is not a valid schema), `GET /api/v1/public/dashboard-schema`, the JSON Schema of the dashboard
+    format: public, no credentials, same host and client, the body is read as data and used only to check the
+    specification locally; `make_dashboard` writes a file in the output folder and never calls a write route) and the configured S3
     endpoint (`s3.cloud.ru` by default) with the S3 key.
   - demo mode only (`SAMOVAR_DATA_MODE=demo`): `samovar-demo.s3.cloud.ru`, one anonymous `GET /mapping/<sha256>.duckdb`
     (about 3 MB of synthetic data, public read on `mapping/*` only, no credentials sent). The file name and the sha256

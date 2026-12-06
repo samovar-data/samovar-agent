@@ -10,12 +10,13 @@ def test_committed_json_schemas_match_their_sources(tmp_path: Path) -> None:
         assert committed == render(schema), f"spec/{name} is stale: run python -m samovar_dev.schemas ../spec"
 
 
-def test_tool_contract_lists_exactly_the_five_tools(tmp_path: Path) -> None:
+def test_tool_contract_lists_exactly_the_six_tools(tmp_path: Path) -> None:
     tools = schemas(offline_server(tmp_path))["tools.schema.json"]["tools"]
     assert [tool["name"] for tool in tools] == [
         "describe_data",
         "run_query",
         "make_chart",
+        "make_dashboard",
         "export",
         "status",
     ]

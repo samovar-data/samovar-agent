@@ -682,6 +682,130 @@
       }
     },
     {
+      "name": "make_dashboard",
+      "description": "Check a dashboard specification (form by the platform's schema, cross rules, every widget, dataset and\n        filter query through the SQL guard and the engine for the default period, result against the widget's kind\n        and axes) and, only if all pass, write an export file {\"format\": \"samovar-dashboard\", \"version\": 1, \"spec\"}\n        for \"Import from file\" in the cabinet. Nothing is saved to the platform. Errors are listed per widget.",
+      "inputSchema": {
+        "properties": {
+          "spec": {
+            "additionalProperties": true,
+            "description": "A dashboard specification in the platform's format (DashboardSpec): version 1, title, period_days (7, 30 or 90), widgets [{id, title, kind, sql, x, y, series, ...}], optional tabs, filters and datasets. Dates in sql are {from}, {to}, {prev_from}, {prev_to}; a list condition is {filter_id:column}. The skill describes the rules.",
+            "title": "Spec",
+            "type": "object"
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "title": "make_dashboardArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "DashboardPart": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "description": "\"widget\", \"filter\" (its options_sql) or \"dataset\".",
+                "title": "Kind",
+                "type": "string"
+              },
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "rows": {
+                "title": "Rows",
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "More rows than the plugin reads for a check (a dataset: no more than 1 000 000).",
+                "title": "Truncated",
+                "type": "boolean"
+              },
+              "columns": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Columns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "rows",
+              "truncated",
+              "columns"
+            ],
+            "title": "DashboardPart",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "The export file to import in the cabinet; nothing is saved to the platform.",
+            "title": "Path",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "period_from": {
+            "description": "First day of the period every query was run for (the default period).",
+            "format": "date",
+            "title": "Period From",
+            "type": "string"
+          },
+          "period_to": {
+            "format": "date",
+            "title": "Period To",
+            "type": "string"
+          },
+          "parts": {
+            "description": "What each widget, filter list and dataset returned.",
+            "items": {
+              "$ref": "#/$defs/DashboardPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "import_steps": {
+            "title": "Import Steps",
+            "type": "string"
+          },
+          "catalog_version": {
+            "title": "Catalog Version",
+            "type": "string"
+          },
+          "data_mode": {
+            "description": "\"platform\", \"fixture\" or \"demo\": demo is synthetic sample data, not the user's own.",
+            "title": "Data Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "title",
+          "period_from",
+          "period_to",
+          "parts",
+          "import_steps",
+          "catalog_version",
+          "data_mode"
+        ],
+        "title": "MakeDashboardOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "export",
       "description": "Export the full result of a stored query (re-run up to the export limit) as CSV, JSON or XLSX, with the SQL\n        saved next to it.",
       "inputSchema": {

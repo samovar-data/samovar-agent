@@ -8,11 +8,13 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
+from urllib.parse import urljoin
 
 from samovar_agent.domain.errors import ConfigurationError
 
 DEFAULT_API_URL = "https://samovardata.ru"
 CATALOG_PATH = "/api/v1/catalog"
+DASHBOARD_SCHEMA_PATH = "/api/v1/public/dashboard-schema"
 # Where a client's S3 key reads its bucket in the cloud (the cabinet shows the same values with the key).
 DEFAULT_S3_ENDPOINT = "https://s3.cloud.ru"
 DEFAULT_S3_REGION = "ru-central-1"
@@ -66,6 +68,14 @@ class Settings:
     limits: Limits = field(default_factory=Limits)
 
     @property
+    def dashboard_schema_url(self) -> str:
+        """Beside the catalog, the one place the platform address comes from: the platform's route when the catalog
+        is the platform's, otherwise (a file or another address) `dashboard-schema.json` next to it."""
+        if self.catalog_url.endswith(CATALOG_PATH):
+            return self.catalog_url.removesuffix(CATALOG_PATH) + DASHBOARD_SCHEMA_PATH
+        return urljoin(self.catalog_url, "dashboard-schema.json")
+
+    @property
     def extension_dir(self) -> Path:
         return self.data_dir / "ext"
 
@@ -109,10 +119,11 @@ class Settings:
             threads=_int(get("THREADS"), defaults.threads, "THREADS"),
             dds_window_days=_int(get("DDS_WINDOW_DAYS"), defaults.dds_window_days, "DDS_WINDOW_DAYS"),
         )
+        api_url = (get("API_URL") or DEFAULT_API_URL).rstrip("/")
         chart_dist = get("CHART_DIST_DIR")
         root = get("PLUGIN_ROOT")
         return cls(
-            catalog_url=get("CATALOG_URL") or (get("API_URL") or DEFAULT_API_URL).rstrip("/") + CATALOG_PATH,
+            catalog_url=get("CATALOG_URL") or api_url + CATALOG_PATH,
             timezone_override=get("TIMEZONE"),
             plugin_root=cwd / Path(root).expanduser() if root else source_root,
             data_mode=mode,

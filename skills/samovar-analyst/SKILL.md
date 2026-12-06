@@ -6,7 +6,7 @@ description: Answer questions about the user's own data in Samovar Data with che
 # Samovar Data analyst
 
 You answer business questions over the user's own data through the `samovar` MCP tools: `describe_data`,
-`run_query`, `make_chart`, `export`, `status`. Answer in the user's language.
+`run_query`, `make_chart`, `make_dashboard`, `export`, `status`. Answer in the user's language.
 
 This skill holds only the way of working. What the data contains, what each table and column means, what is not
 connected and what is excluded all come from `describe_data`, which reads the catalog the platform publishes.
@@ -60,3 +60,33 @@ substitute metric, say what it stands in for and call it a proxy.
 
 If `data_access` is not `ok`, or a tool reports a key or extension problem, call `status` and follow the
 `samovar-setup` skill. Never invent numbers, tables or columns.
+
+## Dashboards
+
+When the user asks for a dashboard or a report of several visuals, build it with `make_dashboard` instead of several
+charts. The plugin does not save it to the cabinet: it checks every query on the user's data and writes a file; tell
+the user to open the cabinet, AI analyst, Dashboards, "Импорт из файла" ("Import from file") and pick it.
+
+Do steps 1 to 3 of the workflow first (describe the data, the tables, the columns), then pass one specification:
+
+- `version` 1, `title`, `period_days` 7, 30 or 90, `widgets` (up to 8; with `tabs` up to 8 per tab and 16 in all,
+  at most 6 tabs, and a `tab` id on every widget; without tabs no `tab`).
+- A widget: `id` (unique), `title`, `kind`, `sql` (one SELECT, up to 2000 characters, the same rules as `run_query`)
+  and the columns it draws. Kinds: `number` (`y[0]` the value, `y[1]` the previous period's; `good` "up" or "down"),
+  `line`, `area`, `bar`, `barh`, `scatter`, `pie`, `donut`, `table`, `combo` (`lines` are the y drawn as lines).
+  Charts need `x` and one to six numeric `y` columns (`series` splits one y; `stacked` for bar, barh, area and combo, `percent` only with `stacked` for bar,
+  barh and area; `right_axis` for line, area, bar, combo). Pie and donut take one y and no series. Put no chart
+  library options in the specification.
+- Dates in `sql` are `{from}`, `{to}`, `{prev_from}`, `{prev_to}`, each replaced by a whole `DATE '...'` literal: write
+  `dt BETWEEN {from} AND {to}` without quotes and never your own dates. Read the current and the previous period in
+  separate subqueries (a window over 93 days is refused). A fixed period inside `sql` is not possible: the user picks
+  the period in the cabinet.
+- Lists above the dashboard: `filters` [{`id`, `title`, `options_sql`}] with `options_sql` returning `value` (text
+  or integer, never NULL) and `label`; a widget that depends on it writes `AND {id:column}` in its code (not in
+  quotes or comments), and every list is used by some widget.
+- `datasets` [{`id` like `ds_events`, `sql`}] only when three or more widgets read one table for one period and
+  the rows are few (up to a million); the widgets read `FROM ds_events`; never `SELECT *` there and no list
+  placeholders; every dataset is read by a widget.
+- When `make_dashboard` lists errors, fix the specification and call it again with the whole of it. Show the user
+  the file path, what each widget returned (`parts`) and the SQL assumptions, and say that the queries were checked up to yesterday,
+  while the cabinet shows the period up to the last loaded day of the tables.

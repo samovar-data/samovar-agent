@@ -97,6 +97,18 @@ Example: *"How did visits change last week compared to the week before? Show a c
   site theme (bundled) in light and dark, labels from the agent, the data and the SQL, a "save as PNG" button.
   The payload is checked against the library's own JSON Schema first. `export` writes CSV, JSON or XLSX with the SQL
   next to it. Output names are short ASCII (`<slug>-<id>.<ext>`).
+- `make_dashboard` takes a dashboard specification in the platform's format (`DashboardSpec`), checks it and writes
+  an import file `{"format": "samovar-dashboard", "version": 1, "spec": ...}`; it saves nothing to the platform.
+  The form is checked against the platform's published JSON Schema of `DashboardSpec`, read once per process from
+  beside the catalog (`GET /api/v1/public/dashboard-schema` when the catalog is the platform's, otherwise
+  `dashboard-schema.json` next to the catalog file or address; no credentials; the same client as the
+  catalog, so demo mode reads it from there too; without network, or with a schema that cannot be used, it refuses
+  with a clear message and writes no file). Then the cross rules (unique ids, tabs, list placeholders, datasets, the 8 / 16 widget and 32 KB limits),
+  then every widget, filter list and dataset query runs through the same SQL guard and engine as `run_query` for
+  the default period (`period_days` ending yesterday; dates as DATE literals, list placeholders as "nothing chosen",
+  datasets as CTEs of at most a million rows), and each result is matched with the widget's kind and axes. The
+  platform checks again on import; the plugin cannot see the cabinet's last loaded day, so a lagging source shows
+  fewer rows here than there. In the cabinet: AI analyst, Dashboards, "Импорт из файла".
 - `status` reports versions, today's date in the data's timezone, key and extension readiness and the exact setup
   command.
 
