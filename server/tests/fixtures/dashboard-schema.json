@@ -1,5 +1,5 @@
 {
-  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at c536caf5.",
+  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at 8bae31fb.",
   "$defs": {
     "DashboardDataset": {
       "additionalProperties": false,
@@ -148,6 +148,20 @@
           ],
           "title": "Series"
         },
+        "span": {
+          "anyOf": [
+            {
+              "maximum": 12.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ширина в колонках сетки (1 – spec.columns); без поля – по виду виджета (line, area, scatter, table – во всю ширину, остальные графики – половина, number – плитка в верхнем ряду).",
+          "title": "Span"
+        },
         "sql": {
           "description": "Один SELECT; даты – {from}, {to}, {prev_from}, {prev_to}; условие списка – {id:колонка} (id списка из filters), кабинет подставит `колонка IN (...)` или TRUE. Сервер SQL не разбирает: его проверяет и выполняет кабинет, в закрытом DuckDB автора.",
           "maxLength": 2000,
@@ -233,6 +247,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "columns": {
+      "default": 6,
+      "description": "Колонок в сетке вкладки (общая для всех вкладок); span виджета – не больше этого числа.",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Columns",
+      "type": "integer"
+    },
     "datasets": {
       "default": [],
       "description": "Наборы данных: общая выборка, из которой читают несколько виджетов; каждый нужен хотя бы одному виджету. Делайте набор, только если строк заведомо немного.",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-07)
+
+- `make_dashboard`: the plugin refuses a widget whose `span` is over the `columns` of the grid (6 when not written), as the
+  platform does on write; the copy of the shared examples and of the schema has the grid (`columns`, `span`).
+
 ## 0.2.0 (2026-12-06)
 
 - `make_dashboard`: the model hands in a dashboard in the platform's format (`DashboardSpec`); the plugin checks its
