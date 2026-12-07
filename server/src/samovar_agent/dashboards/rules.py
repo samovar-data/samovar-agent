@@ -28,6 +28,7 @@ from samovar_agent.domain.errors import UpstreamError
 
 WIDGETS_MAX = 8  # without tabs, and on one tab (the schema holds only the 16 of all tabs together)
 SPEC_MAX_BYTES = 32 * 1024
+COLUMNS_DEFAULT = 6  # the grid of a specification that does not write `columns`
 PERIODS = (7, 30, 90)  # the schema has period_days as a plain integer
 PERCENT_KINDS = ("bar", "barh", "area")
 RIGHT_AXIS_KINDS = ("line", "area", "bar", "combo")
@@ -126,6 +127,12 @@ def cross_errors(spec: Spec) -> list[str]:
                 errors.append(f"{name} id {item_id!r} is used more than once")
     if spec["period_days"] not in PERIODS:
         errors.append(f"period_days is one of {', '.join(map(str, PERIODS))}")
+    columns = spec.get("columns", COLUMNS_DEFAULT)
+    errors += [
+        f"widget {w['id']}: span {w['span']} is over the {columns} columns of the grid"
+        for w in widgets
+        if (w.get("span") or 0) > columns
+    ]
     errors += _tab_errors(widgets, tabs)
     for widget in widgets:
         errors += [f"widget {widget['id']}: {text}" for text in _widget_errors(widget)]

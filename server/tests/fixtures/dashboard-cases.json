@@ -1,5 +1,5 @@
 {
- "platform_commit": "c536caf5",
+ "platform_commit": "8bae31fb",
  "rules": {
   "schema_version": "version is 1",
   "schema_kind": "kind is one of the widget kinds",
@@ -38,7 +38,10 @@
   "percent_conditions": "percent is only with stacked, for the bar, barh and area kinds",
   "percent_right_axis": "percent and right_axis do not go together",
   "combo_two_y": "a combo has at least two columns in y",
-  "column_name_length": "x, series and every y column are names of 1 to 100 characters"
+  "column_name_length": "x, series and every y column are names of 1 to 100 characters",
+  "schema_columns_range": "columns is a whole number from 1 to 12",
+  "schema_span_range": "span is a whole number from 1 to 12 (or null)",
+  "span_over_columns": "span of a widget is at most columns (6 when not written)"
  },
  "notes": {
   "known_gaps": "sides that judge this case wrongly today; their tests assert the wrong verdict, so closing a gap turns the test red until the side is removed from the list",
@@ -3079,6 +3082,213 @@
        "value",
        "previous"
       ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a grid of the default six columns written out",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": 6
+     }
+    ],
+    "columns": 6
+   }
+  },
+  {
+   "name": "a span of 7 under the default six columns",
+   "accept": false,
+   "rule": "span_over_columns",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": 7
+     }
+    ]
+   }
+  },
+  {
+   "name": "a span of 0",
+   "accept": false,
+   "rule": "schema_span_range",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a grid of 13 columns",
+   "accept": false,
+   "rule": "schema_columns_range",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ]
+     }
+    ],
+    "columns": 13
+   }
+  },
+  {
+   "name": "a span of 4 in a grid of 4 columns",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": 4
+     }
+    ],
+    "columns": 4
+   }
+  },
+  {
+   "name": "a span of 5 in a grid of 4 columns",
+   "accept": false,
+   "rule": "span_over_columns",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": 5
+     }
+    ],
+    "columns": 4
+   }
+  },
+  {
+   "name": "a span of true",
+   "accept": false,
+   "rule": "schema_span_range",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "a span of 2.5",
+   "accept": false,
+   "rule": "schema_span_range",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": 2.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "a span of null",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Визиты",
+      "kind": "number",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "span": null
      }
     ]
    }

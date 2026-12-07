@@ -57,6 +57,9 @@ MARKERS = {
     "percent_conditions": "percent is only with stacked",
     "percent_right_axis": "percent and right_axis do not go together",
     "combo_two_y": "combo needs at least two columns in y",
+    "schema_columns_range": "columns: 13",
+    "schema_span_range": ".span: ",
+    "span_over_columns": "columns of the grid",
     "column_name_length": "is a column name of 1 to 100",
 }
 

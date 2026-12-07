@@ -1,7 +1,7 @@
 {
   "name": "samovar-agent",
   "displayName": "Samovar Data analyst",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Ask questions about your Samovar Data in plain language: guarded DuckDB SQL over your detail and mart layers, tables, charts and CSV/JSON/XLSX exports.",
   "author": {
     "name": "Samovar Data",
