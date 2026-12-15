@@ -99,7 +99,9 @@ def build_server(service: AnalystService, redactor: Redactor, version: str) -> M
     @guard
     def make_chart(query_id: str, spec: ChartSpec) -> MakeChartOutput:
         """Draw an interactive chart (Apache ECharts, site theme, light/dark) from a stored result as one
-        self-contained HTML page with the data and the SQL; the page has a "save as PNG" button."""
+        self-contained HTML page with the data and the SQL; the page has a "save as PNG" button. Kinds: line, bar,
+        barh, area, scatter, pie, donut, combo (`lines`), funnel and waterfall (one y, no series), heatmap (one y and
+        `series`); `right_axis`, and `percent` with `stacked`."""
         return service.make_chart(query_id, spec)
 
     @guard

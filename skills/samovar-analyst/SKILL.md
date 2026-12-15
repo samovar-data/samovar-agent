@@ -45,8 +45,9 @@ data: ..."); never present demo numbers as the user's business results. To switc
    `truncated` is false (otherwise aggregate further or narrow the period). Cross-check one key number with a
    second simple query when the answer drives a decision.
 6. **Present** a compact table or a few numbers. When a trend or comparison is clearer as a picture, call
-   `make_chart` with a ChartSpec (`line` or `area` over time, `bar`/`barh` for categories; put the current period
-   first). Give every charted column a short human label in `labels`, in the user's language (otherwise the column
+   `make_chart` with a ChartSpec (`line` or `area` over time, `bar`/`barh` for categories, `pie`/`donut` for shares, `combo` for bars plus lines (`lines`, `right_axis`),
+   `funnel` for stages, `heatmap` for two categories (`series`), `waterfall` for signed steps; `percent` with
+   `stacked`; put the current period first). Give every charted column a short human label in `labels`, in the user's language (otherwise the column
    name is shown). It writes one interactive HTML page; give the user its path.
 7. **Always show** the SQL you ran, the dates and assumptions, and the `catalog_version` of the result.
 8. **Offer an export** (`export` as csv, xlsx or json); it re-runs the query for the full result and saves the SQL
@@ -72,11 +73,14 @@ Do steps 1 to 3 of the workflow first (describe the data, the tables, the column
 - `version` 1, `title`, `period_days` 7, 30 or 90, `widgets` (up to 8; with `tabs` up to 8 per tab and 16 in all,
   at most 6 tabs, and a `tab` id on every widget; without tabs no `tab`).
 - A widget: `id` (unique), `title`, `kind`, `sql` (one SELECT, up to 2000 characters, the same rules as `run_query`)
-  and the columns it draws. Kinds: `number` (`y[0]` the value, `y[1]` the previous period's; `good` "up" or "down"),
-  `line`, `area`, `bar`, `barh`, `scatter`, `pie`, `donut`, `table`, `combo` (`lines` are the y drawn as lines).
+  and the columns it draws. Kinds: `number` (`y[0]` the value, `y[1]` the previous period's; `good` "up" or "down"; `goal` a number: a progress bar to the target),
+  `line`, `area`, `bar`, `barh`, `scatter`, `pie`, `donut`, `table`, `combo` (`lines` are the y drawn as lines),
+  `funnel` (`x` the stage, one y, the order of the rows is the
+  order of the stages), `heatmap` (`x` across, `series` down, one y; zero is an empty cell), `waterfall` (`x` the step,
+  one signed y; the first and the last rows are totals).
   Charts need `x` and one to six numeric `y` columns (`series` splits one y; `stacked` for bar, barh, area and combo, `percent` only with `stacked` for bar,
-  barh and area; `right_axis` for line, area, bar, combo). Pie and donut take one y and no series. Put no chart
-  library options in the specification.
+  barh and area; `right_axis` for line, area, bar, combo). Pie, donut, funnel and waterfall take one y and no series; the heatmap needs `series`; funnel, heatmap and waterfall are not `stacked`.
+  Put no chart library options in the specification.
 - Dates in `sql` are `{from}`, `{to}`, `{prev_from}`, `{prev_to}`, each replaced by a whole `DATE '...'` literal: write
   `dt BETWEEN {from} AND {to}` without quotes and never your own dates. Read the current and the previous period in
   separate subqueries (a window over 93 days is refused). A fixed period inside `sql` is not possible: the user picks

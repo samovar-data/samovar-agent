@@ -24,14 +24,13 @@ from samovar_agent.dashboards.sql_text import (
     reads_dataset,
     utf16_length,
 )
+from samovar_agent.domain.chart import kind_errors
 from samovar_agent.domain.errors import UpstreamError
 
 WIDGETS_MAX = 8  # without tabs, and on one tab (the schema holds only the 16 of all tabs together)
 SPEC_MAX_BYTES = 32 * 1024
 COLUMNS_DEFAULT = 6  # the grid of a specification that does not write `columns`
 PERIODS = (7, 30, 90)  # the schema has period_days as a plain integer
-PERCENT_KINDS = ("bar", "barh", "area")
-RIGHT_AXIS_KINDS = ("line", "area", "bar", "combo")
 WIDGET_DEFAULTS: dict[str, Any] = {
     "x": None,
     "y": [],
@@ -177,19 +176,17 @@ def _widget_errors(widget: Spec) -> list[str]:
     ]
     if widget.get("good") is not None and kind != "number":
         errors.append("good is only for the number kind")
-    for name in ("lines", "right_axis"):
-        if not set(widget.get(name, [])) <= set(y):
-            errors.append(f"{name} must be columns listed in y")
-    if widget.get("lines") and kind != "combo":
-        errors.append("lines is only for the combo kind")
-    if widget.get("right_axis") and kind not in RIGHT_AXIS_KINDS:
-        errors.append("right_axis is only for the line, area, bar and combo kinds")
-    if widget.get("percent") and not (widget.get("stacked") and kind in PERCENT_KINDS):
-        errors.append("percent is only with stacked, for the bar, barh and area kinds")
-    if widget.get("percent") and widget.get("right_axis"):
-        errors.append("percent and right_axis do not go together")
-    if kind == "combo" and len(y) < 2:
-        errors.append("combo needs at least two columns in y")
+    if widget.get("goal") is not None and kind != "number":
+        errors.append("goal is only for the number kind")
+    errors += kind_errors(
+        kind,
+        y,
+        widget.get("series"),
+        widget.get("stacked", False),
+        widget.get("lines", []),
+        widget.get("right_axis", []),
+        widget.get("percent", False),
+    )
     return errors
 
 
@@ -248,8 +245,10 @@ def result_errors(widget: Spec, columns: dict[str, bool]) -> list[str]:
         return ["series is a column of the result other than x and y"]
     if kind == "scatter" and not columns[x]:
         return ["scatter needs a numeric x"]
-    if kind in ("pie", "donut") and (len(y) != 1 or series):
+    if kind in ("pie", "donut", "funnel", "waterfall") and (len(y) != 1 or series):
         return [f"{kind} takes one y and no series"]
+    if kind == "heatmap" and (len(y) != 1 or not series):
+        return ["heatmap takes one y and a series"]
     return []
 
 

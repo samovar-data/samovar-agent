@@ -528,7 +528,7 @@
     },
     {
       "name": "make_chart",
-      "description": "Draw an interactive chart (Apache ECharts, site theme, light/dark) from a stored result as one\n        self-contained HTML page with the data and the SQL; the page has a \"save as PNG\" button.",
+      "description": "Draw an interactive chart (Apache ECharts, site theme, light/dark) from a stored result as one\n        self-contained HTML page with the data and the SQL; the page has a \"save as PNG\" button. Kinds: line, bar,\n        barh, area, scatter, pie, donut, combo (`lines`), funnel and waterfall (one y, no series), heatmap (one y and\n        `series`); `right_axis`, and `percent` with `stacked`.",
       "inputSchema": {
         "$defs": {
           "ChartKind": {
@@ -537,7 +537,13 @@
               "bar",
               "barh",
               "area",
-              "scatter"
+              "scatter",
+              "pie",
+              "donut",
+              "combo",
+              "funnel",
+              "heatmap",
+              "waterfall"
             ],
             "title": "ChartKind",
             "type": "string"
@@ -554,12 +560,12 @@
                 "type": "string"
               },
               "x": {
-                "description": "Result column on the x axis (categories for bar charts).",
+                "description": "Result column on the x axis (categories for bar charts, slices of pie and donut, stages of funnel, steps of waterfall, columns of heatmap).",
                 "title": "X",
                 "type": "string"
               },
               "y": {
-                "description": "Numeric result columns, one series each.",
+                "description": "Numeric result columns, one series each. Exactly one for pie, donut, funnel, heatmap and waterfall, two or more for combo.",
                 "items": {
                   "type": "string"
                 },
@@ -578,7 +584,7 @@
                   }
                 ],
                 "default": null,
-                "description": "Optional column whose values split a single y column into several series.",
+                "description": "Optional column whose values split a single y column into several series. Required for heatmap (its rows), not allowed for pie, donut, funnel, waterfall and combo.",
                 "title": "Series"
               },
               "x_title": {
@@ -608,6 +614,32 @@
               "stacked": {
                 "default": false,
                 "title": "Stacked",
+                "type": "boolean"
+              },
+              "lines": {
+                "default": [],
+                "description": "Only for combo: which of y are drawn as lines, the others as bars.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "title": "Lines",
+                "type": "array"
+              },
+              "right_axis": {
+                "default": [],
+                "description": "Which of y go to the right axis; for line, area, bar and combo with two or more y (the others stay on the left).",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "title": "Right Axis",
+                "type": "array"
+              },
+              "percent": {
+                "default": false,
+                "description": "Shares of 100 %: only together with stacked, for bar, barh and area.",
+                "title": "Percent",
                 "type": "boolean"
               },
               "labels": {

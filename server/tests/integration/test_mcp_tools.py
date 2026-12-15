@@ -108,7 +108,7 @@ def test_chart_without_the_installed_library_asks_to_run_setup(fixture_dir: Path
     answer = call(app, "run_query", {"sql": LAST_WEEK, "purpose": "x"})
     assert "not installed" in str(call(app, "status", {})["problems"])
     spec = {"kind": "line", "title": "t", "x": "dt", "y": ["visits"]}
-    with pytest.raises(ToolError, match="samovar-chart 0.1.1 is not installed: run `.*samovar-agent setup`"):
+    with pytest.raises(ToolError, match="samovar-chart 0.2.0 is not installed: run `.*samovar-agent setup`"):
         asyncio.run(app.server.call_tool("make_chart", {"query_id": answer["query_id"], "spec": spec}))
 
 

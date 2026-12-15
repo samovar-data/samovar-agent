@@ -1,4 +1,4 @@
-"""A small samovar-chart dist for tests: a stub bundle, the library's payload schema (copied from samovar-chart 0.1.1)
+"""A small samovar-chart dist for tests: a stub bundle, the library's payload schema (copied from samovar-chart 0.2.0)
 and a manifest with real sha256 values; the pin points at it. No network, no chart logic."""
 
 import hashlib
@@ -9,7 +9,7 @@ from pathlib import Path
 from samovar_agent.charts.dist import DistPin
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "chart-dist"
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 SCRIPT = f"samovar-chart-{VERSION}.min.js"
 
 
@@ -44,6 +44,6 @@ def write_dist(
     return DistPin(
         name="samovar-chart",
         version=VERSION,
-        base_url="https://static.example/samovar-chart/0.1.1/",
+        base_url="https://static.example/samovar-chart/0.2.0/",
         manifest_sha256=sha256(raw),
     )

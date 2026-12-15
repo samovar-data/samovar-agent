@@ -60,6 +60,11 @@ MARKERS = {
     "schema_columns_range": "columns: 13",
     "schema_span_range": ".span: ",
     "span_over_columns": "columns of the grid",
+    "goal_kind": "goal is only for the number kind",
+    "schema_goal_finite": "goal: ",
+    "one_y_kinds": "need exactly one column in y",
+    "series_of_kind": "series is a must for the heatmap",
+    "stacked_kind": "stacked is not for the funnel",
     "column_name_length": "is a column name of 1 to 100",
 }
 

@@ -6,7 +6,7 @@ traffic last week?" and get a checked SQL query, a table, a chart and an export 
 The agent is a local [MCP](https://modelcontextprotocol.io) server plus skills. MVP: a Claude Code plugin. Planned:
 a Codex plugin over the same server and a chat in the Samovar Data cabinet.
 
-> **Status: 0.2.1.** The agent reads your data with your own read-only S3 key from the cabinet and the
+> **Status: 0.3.0.** The agent reads your data with your own read-only S3 key from the cabinet and the
 > table descriptions from the platform's public catalog; the platform needs no change for it.
 
 ## Русский кратко
@@ -92,8 +92,9 @@ Example: *"How did visits change last week compared to the week before? Show a c
   parser; detail queries need a bounded day filter (versioned tables without a `dt`
   column, such as Google Sheets, are exempt). DuckDB 1.5.4 runs locked (see [SECURITY.md](SECURITY.md)).
 - `make_chart` turns a ChartSpec into one self-contained, interactive HTML page drawn by the samovar-chart library
-  (published bundle: [samovar-chart 0.1.1](https://global.s3.cloud.ru/samovar-data-static/samovar-chart/0.1.1/manifest.json),
+  (published bundle: [samovar-chart 0.2.0](https://global.s3.cloud.ru/samovar-data-static/samovar-chart/0.2.0/manifest.json),
   Apache ECharts inside), inlined from the locally installed, sha256-checked copy under a strict CSP (no CDN): the
+  kinds line, bar, barh, area, scatter, pie, donut, combo, funnel, heatmap and waterfall (`lines`, `right_axis`, `percent`), the
   site theme (bundled) in light and dark, labels from the agent, the data and the SQL, a "save as PNG" button.
   The payload is checked against the library's own JSON Schema first. `export` writes CSV, JSON or XLSX with the SQL
   next to it. Output names are short ASCII (`<slug>-<id>.<ext>`).
