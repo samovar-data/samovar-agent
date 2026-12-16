@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 (2026-12-16)
+
+- Charts: the pinned chart library is samovar-chart 0.2.1. Numbers on the value axes and in the tooltips are in Russian
+  format, as on the platform (`1,5 тыс.` instead of `1,500`, percent with ` %`); the ChartSpec, payload and theme schemas
+  are unchanged.
+
 ## 0.3.1 (2026-12-16)
 
 - Demo mode works again: the cloud.ru bucket `samovar-demo` is gone, so the pinned snapshot is now the one of the public
