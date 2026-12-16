@@ -1,5 +1,6 @@
 """A tiny stand-in for the demo snapshot: the same shape (a base table and a shifted view), built from test SQL."""
 
+import gzip
 import hashlib
 from datetime import date
 from pathlib import Path
@@ -23,3 +24,8 @@ def build_snapshot(folder: Path) -> tuple[DemoSnapshot, bytes]:
         sha256=digest,
     )
     return pin, body
+
+
+def served(body: bytes) -> bytes:
+    """What the storage holds: the snapshot gzipped."""
+    return gzip.compress(body)

@@ -52,7 +52,7 @@ API_MAX_BYTES = 8 * 1024 * 1024
 EXTENSION_TIMEOUT_SECONDS = 300.0
 EXTENSION_MAX_BYTES = 64 * 1024 * 1024
 DEMO_TIMEOUT_SECONDS = 120.0
-DEMO_MAX_BYTES = 32 * 1024 * 1024  # the snapshot is about 3 MB
+DEMO_MAX_BYTES = 32 * 1024 * 1024  # the gzipped snapshot is about 4 MB (the unpacked limit is in demo_session)
 log = logging.getLogger(__name__)
 
 

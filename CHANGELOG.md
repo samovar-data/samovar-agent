@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 (unreleased)
+
+- Demo mode works again: the cloud.ru bucket `samovar-demo` is gone, so the pinned snapshot is now the one of the public
+  SQL demo on the site (sha256 392771c8..., 60 days, Yandex Metrika, amoCRM, a Google file and Huntflow) from
+  Yandex Object Storage (`samovar-demo-2b5028.storage.yandexcloud.net`). The storage keeps it only gzipped
+  (`<sha256>.duckdb.gz`): the plugin unpacks it in memory, refuses more than 32 MB unpacked and checks the sha256 of the
+  unpacked bytes. The data in demo mode differs from 0.3.0 (60 instead of 120 days, two more sources).
+  The expected rows of `evals/demo.json` are recomputed for snapshot 392771c8 (the SQL files are unchanged). Older plugin versions can no longer download the demo.
+
 ## 0.3.0 (2026-12-16)
 
 - `make_chart`: new kinds `pie`, `donut`, `combo`, `funnel`, `heatmap`, `waterfall` and the fields `lines` (combo),

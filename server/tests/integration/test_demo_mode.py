@@ -8,7 +8,7 @@ from samovar_agent.composition import Application
 from samovar_agent.ports.http import HttpResponse
 from samovar_agent.settings import DataMode
 from tests.conftest import build_app, make_settings
-from tests.fakes.demo_snapshot import build_snapshot
+from tests.fakes.demo_snapshot import build_snapshot, served
 from tests.fakes.http import FakeHttpClient
 from tests.sql_files import sql
 
@@ -23,7 +23,7 @@ def call(app: Application, name: str, arguments: dict[str, Any]) -> dict[str, An
 
 def test_demo_mode_needs_no_key_and_every_answer_says_the_data_is_demo(tmp_path: Path) -> None:
     pin, body = build_snapshot(tmp_path)
-    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, body)})
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(body))})
     app = build_app(make_settings(tmp_path, DataMode.DEMO), http=http, demo_pin=pin)
     described = call(app, "describe_data", {})
     assert described["data_mode"] == "demo" and described["data_access"] == "ok"
@@ -36,7 +36,7 @@ def test_demo_mode_needs_no_key_and_every_answer_says_the_data_is_demo(tmp_path:
 
 def test_charts_and_exports_of_demo_data_are_marked_demo(tmp_path: Path) -> None:
     pin, body = build_snapshot(tmp_path)
-    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, body)})
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(body))})
     app = build_app(make_settings(tmp_path, DataMode.DEMO), http=http, demo_pin=pin)
     answer = call(app, "run_query", {"sql": sql("demo-visits-by-day"), "purpose": "visits"})
     chart = call(

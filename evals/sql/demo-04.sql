@@ -1,3 +1,4 @@
+-- the window covers the whole 60-day snapshot
 WITH leads AS (
     SELECT utm_campaign, count(*) AS leads
     FROM (

@@ -1,3 +1,4 @@
+-- the window covers the whole 60-day snapshot
 SELECT count(*) FILTER (WHERE d.name = 'Дорого') AS expensive,
        count(*) AS lost,
        round(100.0 * count(*) FILTER (WHERE d.name = 'Дорого') / count(*), 1) AS expensive_pct

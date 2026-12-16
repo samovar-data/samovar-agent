@@ -19,7 +19,7 @@ from samovar_agent.ports.http import HttpResponse
 from samovar_agent.settings import DataMode
 from samovar_dev.tenant_fixture import CATALOG
 from tests.conftest import SCHEMA, build_app, fixture_settings, make_settings
-from tests.fakes.demo_snapshot import build_snapshot
+from tests.fakes.demo_snapshot import build_snapshot, served
 from tests.fakes.http import FakeHttpClient
 from tests.sql_files import cases, sql
 
@@ -240,7 +240,7 @@ def test_the_limits_of_the_plugin_agree_with_the_platform_schema() -> None:
 
 def test_demo_data_gives_a_checked_dashboard_marked_demo(tmp_path: Path) -> None:
     pin, body = build_snapshot(tmp_path)
-    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, body)})
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(body))})
     app = build_app(make_settings(tmp_path, DataMode.DEMO), http=http, demo_pin=pin)
     spec = {
         "version": 1,

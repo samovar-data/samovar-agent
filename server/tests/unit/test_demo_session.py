@@ -1,3 +1,4 @@
+import gzip
 import threading
 from collections.abc import Callable
 from datetime import UTC, date, datetime
@@ -6,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from samovar_agent.adapters.demo_session import DemoSessionProvider, DemoSnapshot
+from samovar_agent.adapters.demo_session import MAX_SNAPSHOT_BYTES, DemoSessionProvider, DemoSnapshot
 from samovar_agent.adapters.urllib_http import UrllibHttpClient
 from samovar_agent.domain.errors import UpstreamError
 from samovar_agent.engine.duckdb_engine import EngineFactory, EngineLimits
@@ -17,7 +18,7 @@ from samovar_agent.ports.http import HttpResponse
 from samovar_agent.service.data_access import DataAccess
 from samovar_agent.service.data_day import DataDay
 from tests.fakes.clock import FixedClock
-from tests.fakes.demo_snapshot import build_snapshot
+from tests.fakes.demo_snapshot import build_snapshot, served
 from tests.fakes.http import FakeHttpClient
 from tests.sql_files import sql
 
@@ -41,12 +42,12 @@ def serve_body(body: bytes) -> Callable[[BaseHTTPRequestHandler], None]:
 
 def serving(tmp_path: Path) -> tuple[DemoSnapshot, bytes, FakeHttpClient]:
     pin, body = build_snapshot(tmp_path)
-    return pin, body, FakeHttpClient({("GET", pin.url): HttpResponse(200, body)})
+    return pin, body, FakeHttpClient({("GET", pin.url): HttpResponse(200, served(body))})
 
 
 def test_the_pinned_snapshot_is_one_file_named_by_its_sha256_over_https() -> None:
     pin = DemoSnapshot.load()
-    assert pin.url == f"https://samovar-demo.s3.cloud.ru/mapping/{pin.sha256}.duckdb"
+    assert pin.url == f"https://samovar-demo-2b5028.storage.yandexcloud.net/mapping/{pin.sha256}.duckdb.gz"
     assert pin.file == pin.sha256 + ".duckdb" and pin.anchor == date(2026, 11, 7)
 
 
@@ -73,7 +74,7 @@ def test_a_valid_cache_works_offline(tmp_path: Path) -> None:
 
 def test_a_file_with_another_sha256_is_refused_and_nothing_is_kept(tmp_path: Path) -> None:
     pin, body, _ = serving(tmp_path)
-    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, body + b"x")})
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(body + b"x"))})
     with pytest.raises(UpstreamError, match="sha256"):
         provider(tmp_path, pin, http).open()
     assert not (tmp_path / "cache").exists() or list((tmp_path / "cache").iterdir()) == []
@@ -103,14 +104,17 @@ def test_a_missing_snapshot_says_to_update_the_plugin(tmp_path: Path) -> None:
 
 def test_a_snapshot_over_the_size_limit_is_refused_through_the_real_client(tmp_path: Path) -> None:
     pin, body, _ = serving(tmp_path)
-    server = HTTPServer(("127.0.0.1", 0), type("Big", (BaseHTTPRequestHandler,), {"do_GET": serve_body(body)}))
+    server = HTTPServer(("127.0.0.1", 0), type("Big", (BaseHTTPRequestHandler,), {"do_GET": serve_body(served(body))}))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         local = pin.model_copy(update={"base_url": f"http://127.0.0.1:{server.server_port}/"})
         sessions = DemoSessionProvider(
-            local, UrllibHttpClient(5, len(body) - 1), tmp_path / "cache", DataDay(FixedClock(NOON), "UTC", "UTC")
+            local,
+            UrllibHttpClient(5, len(served(body)) - 1),
+            tmp_path / "cache",
+            DataDay(FixedClock(NOON), "UTC", "UTC"),
         )
-        with pytest.raises(UpstreamError, match="larger than"):
+        with pytest.raises(UpstreamError, match="Response is larger than"):
             sessions.open()
     finally:
         server.shutdown()
@@ -170,3 +174,25 @@ def test_the_engine_is_reopened_when_the_day_changes_so_the_last_date_stays_yest
         assert access.engine().query(sql("demo-last-day"), 10).rows == ((date(2026, 11, 20),),)
     finally:
         access.engine().close()
+
+
+def test_a_gzip_that_unpacks_over_the_limit_is_refused(tmp_path: Path) -> None:
+    pin, _, _ = serving(tmp_path)
+    bomb = gzip.compress(b"\0" * (MAX_SNAPSHOT_BYTES + 1))
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, bomb)})
+    with pytest.raises(UpstreamError, match="unpacked demo snapshot is larger"):
+        provider(tmp_path, pin, http).open()
+
+
+def test_a_truncated_gzip_is_refused_as_incomplete(tmp_path: Path) -> None:
+    pin, body, _ = serving(tmp_path)
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(body)[:-20])})
+    with pytest.raises(UpstreamError, match="not a complete gzip"):
+        provider(tmp_path, pin, http).open()
+
+
+def test_a_body_that_is_not_gzip_is_refused(tmp_path: Path) -> None:
+    pin, body, _ = serving(tmp_path)
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, body)})
+    with pytest.raises(UpstreamError, match="not a valid gzip"):
+        provider(tmp_path, pin, http).open()

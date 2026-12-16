@@ -1,3 +1,4 @@
+-- the window covers the whole 60-day snapshot
 WITH current AS (
     SELECT *
     FROM dds.amocrm__leads
