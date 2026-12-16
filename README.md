@@ -92,7 +92,7 @@ Example: *"How did visits change last week compared to the week before? Show a c
   parser; detail queries need a bounded day filter (versioned tables without a `dt`
   column, such as Google Sheets, are exempt). DuckDB 1.5.4 runs locked (see [SECURITY.md](SECURITY.md)).
 - `make_chart` turns a ChartSpec into one self-contained, interactive HTML page drawn by the samovar-chart library
-  (published bundle: [samovar-chart 0.2.0](https://global.s3.cloud.ru/samovar-data-static/samovar-chart/0.2.0/manifest.json),
+  (published bundle: [samovar-chart 0.2.0](https://storage.yandexcloud.net/samovar-static-2b5028/samovar-chart/0.2.0/manifest.json),
   Apache ECharts inside), inlined from the locally installed, sha256-checked copy under a strict CSP (no CDN): the
   kinds line, bar, barh, area, scatter, pie, donut, combo, funnel, heatmap and waterfall (`lines`, `right_axis`, `percent`), the
   site theme (bundled) in light and dark, labels from the agent, the data and the SQL, a "save as PNG" button.
@@ -119,7 +119,7 @@ contract (ChartSpec, payload, theme schemas) belongs to samovar-chart and is pub
 The chart theme is bundled with the plugin; nothing is fetched for it.
 
 The plugin keeps no chart code. `server/src/samovar_agent/charts/chart-dist.json` pins one published version of
-samovar-chart: its version, URL (`https://global.s3.cloud.ru/samovar-data-static/samovar-chart/<version>/`) and the
+samovar-chart: its version, URL (`https://storage.yandexcloud.net/samovar-static-2b5028/samovar-chart/<version>/`) and the
 sha256 of its `manifest.json`, which lists the sha256 of every file. `samovar-agent setup` downloads that version
 into the plugin data folder (like the DuckDB extensions) and installs nothing that does not match; every chart
 re-checks the installed copy. For development, `SAMOVAR_CHART_DIST_DIR=../samovar-chart/dist` installs from a local

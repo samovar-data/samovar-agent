@@ -83,7 +83,7 @@ def test_published_files_are_fetched_from_the_pinned_url(tmp_path: Path) -> None
 def test_the_shipped_pin_names_a_published_version() -> None:
     pin = DistPin.load()
     assert pin.name == "samovar-chart" and pin.base_url.endswith(f"/samovar-chart/{pin.version}/")
-    assert pin.base_url.startswith("https://global.s3.cloud.ru/samovar-data-static/")
+    assert pin.base_url.startswith("https://storage.yandexcloud.net/samovar-static-2b5028/")
 
 
 def test_status_reports_installed_only_for_the_pinned_manifest(tmp_path: Path) -> None:

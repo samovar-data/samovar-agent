@@ -5,7 +5,7 @@
 - `make_chart`: new kinds `pie`, `donut`, `combo`, `funnel`, `heatmap`, `waterfall` and the fields `lines` (combo),
   `right_axis` (line, area, bar, combo) and `percent` (with `stacked`, for bar, barh, area), with the platform's rules
   (funnel, heatmap and waterfall take exactly one y; the heatmap needs `series`, the other two refuse it; they are not
-  `stacked`). The pinned chart library is samovar-chart 0.2.0 (the pin's sha256 is set when the bundle is published).
+  `stacked`). The pinned chart library is samovar-chart 0.2.0, now served from Yandex Object Storage (`storage.yandexcloud.net`): the cloud.ru bucket of earlier versions is gone, so `setup` of older plugin versions can no longer download the library.
 - `make_dashboard`: the copies of the platform's shared cases and schema are taken from samovar-data 75439541; the
   plugin refuses `goal` outside `number` and the one-y, series and stacked rules of `funnel`, `heatmap` and
   `waterfall`, and checks their results (funnel and waterfall: one y, no series; heatmap: one y and a series).
