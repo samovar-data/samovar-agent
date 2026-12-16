@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1 (unreleased)
+## 0.3.1 (2026-12-16)
 
 - Demo mode works again: the cloud.ru bucket `samovar-demo` is gone, so the pinned snapshot is now the one of the public
   SQL demo on the site (sha256 392771c8..., 60 days, Yandex Metrika, amoCRM, a Google file and Huntflow) from
