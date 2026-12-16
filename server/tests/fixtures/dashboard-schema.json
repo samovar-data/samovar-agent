@@ -1,5 +1,5 @@
 {
-  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at 8bae31fb.",
+  "$comment": "Test fixture, not the platform's answer: made by scripts/dashboard_schema_fixture.py from frontend/app/src/api/openapi.json of samovar-data at 75439541.",
   "$defs": {
     "DashboardDataset": {
       "additionalProperties": false,
@@ -84,6 +84,18 @@
     "DashboardWidget": {
       "additionalProperties": false,
       "properties": {
+        "goal": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Только у number: цель; полоса прогресса – значение к цели (при good: down цель достигнута, когда значение не больше цели, иначе не меньше).",
+          "title": "Goal"
+        },
         "good": {
           "anyOf": [
             {
@@ -238,7 +250,10 @@
         "pie",
         "table",
         "combo",
-        "donut"
+        "donut",
+        "funnel",
+        "heatmap",
+        "waterfall"
       ],
       "title": "WidgetKind",
       "type": "string"

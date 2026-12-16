@@ -73,9 +73,19 @@ def check(dist: Path) -> list[str]:
         library = ChartLibrary(local_pin, DirectoryDistSource(dist), Path(work), "setup", lambda line: None)
         library.install()
         page = ChartPage(library.bundle, bundled_theme)
-        specs = [ChartSpec(kind=kind, title=kind.value, x="dt", y=["visits"]) for kind in ChartKind]
+        extra: dict[ChartKind, dict[str, Any]] = {
+            ChartKind.COMBO: {"y": ["visits", "share"], "lines": ["share"], "right_axis": ["share"]},
+            ChartKind.HEATMAP: {"series": "source"},
+        }
+        specs = [
+            ChartSpec(kind=kind, title=kind.value, x="dt", **{"y": ["visits"], **extra.get(kind, {})})
+            for kind in ChartKind
+        ]
         specs.append(
             ChartSpec(kind=ChartKind.BAR, title="s", x="dt", y=["visits"], series="source", labels={"dt": "День"})
+        )
+        specs.append(
+            ChartSpec(kind=ChartKind.BAR, title="p", x="dt", y=["visits"], series="source", stacked=True, percent=True)
         )
         for index, spec in enumerate(specs):
             page.write(spec, RESULT, "contract", Path(work) / f"chart-{index}.html")

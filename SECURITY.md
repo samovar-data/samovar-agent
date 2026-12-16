@@ -39,8 +39,8 @@ version, the steps to reproduce and the impact. We acknowledge reports within a 
   - `uv run --frozen` (Claude Code starting the server, `samovar-agent setup`): PyPI, to install the locked Python
     packages into the plugin's data folder on first start, and, when no Python 3.12 is installed, uv's managed
     Python build from GitHub (python-build-standalone);
-  - `samovar-agent setup` only: `extensions.duckdb.org` (the pinned DuckDB extensions) and `global.s3.cloud.ru`
-    (the pinned samovar-chart library in the `samovar-data-static` bucket);
+  - `samovar-agent setup` only: `extensions.duckdb.org` (the pinned DuckDB extensions) and `storage.yandexcloud.net`
+    (the pinned samovar-chart library under `samovar-static-2b5028/samovar-chart/`);
   - while answering: the platform URL (`GET /api/v1/catalog`, public, no credentials sent; and, when
     `make_dashboard` is called (kept for the process after the first good answer, asked again after an error or a document that is not a valid schema), `GET /api/v1/public/dashboard-schema`, the JSON Schema of the dashboard
     format: public, no credentials, same host and client, the body is read as data and used only to check the

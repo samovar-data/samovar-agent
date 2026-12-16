@@ -20,7 +20,7 @@ def test_pinned_version_installs_and_loads(tmp_path: Path) -> None:
     installed = library(tmp_path / "dist", tmp_path / "cache", pin)
     assert not installed.status().installed
     folder = installed.install()
-    assert folder == tmp_path / "cache" / "samovar-chart" / "0.1.1" and installed.status().installed
+    assert folder == tmp_path / "cache" / "samovar-chart" / "0.2.0" and installed.status().installed
     bundle = installed.bundle()
     assert bundle.global_name == "SamovarChart" and bundle.schema_version == 1 and "SamovarChart" in bundle.script
 
@@ -60,7 +60,7 @@ def test_not_installed_or_tampered_copies_ask_to_run_setup(tmp_path: Path) -> No
     with pytest.raises(ChartLibraryMissing, match="not installed: run `samovar-agent setup`"):
         installed.bundle()
     installed.install()
-    (tmp_path / "cache" / "samovar-chart" / "0.1.1" / SCRIPT).write_text("tampered", encoding="utf-8")
+    (tmp_path / "cache" / "samovar-chart" / "0.2.0" / SCRIPT).write_text("tampered", encoding="utf-8")
     fresh = library(tmp_path / "dist", tmp_path / "cache", pin)
     with pytest.raises(ChartLibraryMissing, match="does not match its sha256"):
         fresh.bundle()
@@ -77,13 +77,13 @@ def test_published_files_are_fetched_from_the_pinned_url(tmp_path: Path) -> None
     installed = ChartLibrary(pin, HttpDistSource(http, pin.base_url), tmp_path / "cache", "setup", lambda line: None)
     installed.install()
     assert [request.url for request in http.requests][0] == pin.base_url + "manifest.json"
-    assert installed.bundle().version == "0.1.1"
+    assert installed.bundle().version == "0.2.0"
 
 
 def test_the_shipped_pin_names_a_published_version() -> None:
     pin = DistPin.load()
     assert pin.name == "samovar-chart" and pin.base_url.endswith(f"/samovar-chart/{pin.version}/")
-    assert pin.base_url.startswith("https://global.s3.cloud.ru/samovar-data-static/")
+    assert pin.base_url.startswith("https://storage.yandexcloud.net/samovar-static-2b5028/")
 
 
 def test_status_reports_installed_only_for_the_pinned_manifest(tmp_path: Path) -> None:
@@ -91,7 +91,7 @@ def test_status_reports_installed_only_for_the_pinned_manifest(tmp_path: Path) -
     installed = library(tmp_path / "dist", tmp_path / "cache", pin)
     installed.install()
     assert installed.status().installed
-    (tmp_path / "cache" / "samovar-chart" / "0.1.1" / "manifest.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "cache" / "samovar-chart" / "0.2.0" / "manifest.json").write_text("{}", encoding="utf-8")
     assert not installed.status().installed
 
 
@@ -100,7 +100,7 @@ def test_a_copy_changed_after_the_first_chart_is_caught_at_the_next_one(tmp_path
     installed = library(tmp_path / "dist", tmp_path / "cache", pin)
     installed.install()
     installed.bundle()
-    (tmp_path / "cache" / "samovar-chart" / "0.1.1" / SCRIPT).write_text("changed", encoding="utf-8")
+    (tmp_path / "cache" / "samovar-chart" / "0.2.0" / SCRIPT).write_text("changed", encoding="utf-8")
     with pytest.raises(ChartLibraryMissing, match="does not match its sha256"):
         installed.bundle()
 

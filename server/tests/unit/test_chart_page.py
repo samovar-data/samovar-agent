@@ -54,7 +54,7 @@ def test_page_inlines_the_pinned_bundle_under_a_strict_csp(tmp_path: Path) -> No
     csp = re.search(r'Content-Security-Policy" content="([^"]+)"', text)
     assert csp and "default-src 'none'" in csp.group(1) and "unsafe-eval" not in csp.group(1)
     found = scripts(text)
-    assert found[0] == (FIXTURE / "samovar-chart-0.1.1.min.js").read_text(encoding="utf-8")
+    assert found[0] == (FIXTURE / "samovar-chart-0.2.0.min.js").read_text(encoding="utf-8")
     assert found[1].startswith("SamovarChart.mount(")
     for script in found:
         digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
@@ -72,7 +72,7 @@ def test_user_text_cannot_close_a_script_or_inject_markup(tmp_path: Path) -> Non
 def test_payload_is_checked_against_the_schema_of_the_pinned_library(tmp_path: Path) -> None:
     schema = json.loads((FIXTURE / "chart-payload.schema.json").read_text(encoding="utf-8"))
     schema["$defs"]["ChartSpec"]["properties"]["title"]["maxLength"] = 3
-    with pytest.raises(ChartError, match="does not fit samovar-chart 0.1.1 .*spec/title"):
+    with pytest.raises(ChartError, match="does not fit samovar-chart 0.2.0 .*spec/title"):
         page(tmp_path, schema=schema)
 
 

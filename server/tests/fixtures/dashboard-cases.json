@@ -1,5 +1,5 @@
 {
- "platform_commit": "8bae31fb",
+ "platform_commit": "75439541",
  "rules": {
   "schema_version": "version is 1",
   "schema_kind": "kind is one of the widget kinds",
@@ -41,7 +41,12 @@
   "column_name_length": "x, series and every y column are names of 1 to 100 characters",
   "schema_columns_range": "columns is a whole number from 1 to 12",
   "schema_span_range": "span is a whole number from 1 to 12 (or null)",
-  "span_over_columns": "span of a widget is at most columns (6 when not written)"
+  "span_over_columns": "span of a widget is at most columns (6 when not written)",
+  "goal_kind": "goal is only for the number kind",
+  "one_y_kinds": "a funnel, heatmap or waterfall takes exactly one column in y",
+  "series_of_kind": "a heatmap needs series, a funnel and a waterfall take none",
+  "stacked_kind": "a funnel, heatmap and waterfall take no stacked",
+  "schema_goal_finite": "goal is a finite number"
  },
  "notes": {
   "known_gaps": "sides that judge this case wrongly today; their tests assert the wrong verdict, so closing a gap turns the test red until the side is removed from the list",
@@ -3289,6 +3294,393 @@
        "previous"
       ],
       "span": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "a funnel of stages",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "funnel",
+      "x": "stage",
+      "y": [
+       "n"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a heatmap of weekday by hour",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "heatmap",
+      "x": "hour",
+      "series": "weekday",
+      "y": [
+       "visits"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a waterfall of steps",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "waterfall",
+      "x": "step",
+      "y": [
+       "delta"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a number with a goal",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "number",
+      "y": [
+       "value",
+       "previous"
+      ],
+      "good": "down",
+      "goal": 120.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "a number with a goal of null",
+   "accept": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "number",
+      "y": [
+       "value"
+      ],
+      "goal": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "goal on a line",
+   "accept": false,
+   "rule": "goal_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "line",
+      "x": "dt",
+      "y": [
+       "v"
+      ],
+      "goal": 10
+     }
+    ]
+   }
+  },
+  {
+   "name": "goal on a funnel",
+   "accept": false,
+   "rule": "goal_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "funnel",
+      "x": "stage",
+      "y": [
+       "n"
+      ],
+      "goal": 10
+     }
+    ]
+   }
+  },
+  {
+   "name": "a goal of a string",
+   "accept": false,
+   "rule": "schema_goal_finite",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "number",
+      "y": [
+       "value"
+      ],
+      "goal": "ten"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a funnel of two columns",
+   "accept": false,
+   "rule": "one_y_kinds",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "funnel",
+      "x": "stage",
+      "y": [
+       "n",
+       "m"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a heatmap of no column",
+   "accept": false,
+   "rule": "one_y_kinds",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "heatmap",
+      "x": "hour",
+      "series": "weekday",
+      "y": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a waterfall of two columns",
+   "accept": false,
+   "rule": "one_y_kinds",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "waterfall",
+      "x": "step",
+      "y": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a heatmap without series",
+   "accept": false,
+   "rule": "series_of_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "heatmap",
+      "x": "hour",
+      "y": [
+       "visits"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a funnel with series",
+   "accept": false,
+   "rule": "series_of_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "funnel",
+      "x": "stage",
+      "y": [
+       "n"
+      ],
+      "series": "s"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a waterfall with series",
+   "accept": false,
+   "rule": "series_of_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "waterfall",
+      "x": "step",
+      "y": [
+       "delta"
+      ],
+      "series": "s"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a stacked funnel",
+   "accept": false,
+   "rule": "stacked_kind",
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "funnel",
+      "x": "stage",
+      "y": [
+       "n"
+      ],
+      "stacked": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "a waterfall with right_axis",
+   "accept": false,
+   "rule": "right_axis_kind",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "waterfall",
+      "x": "step",
+      "y": [
+       "delta"
+      ],
+      "right_axis": [
+       "delta"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a heatmap with lines",
+   "accept": false,
+   "rule": "lines_kind",
+   "cabinet_cleans": true,
+   "spec": {
+    "version": 1,
+    "title": "Трафик",
+    "period_days": 30,
+    "widgets": [
+     {
+      "id": "w1",
+      "title": "Виджет",
+      "sql": "SELECT sum(visits) AS value, sum(prev) AS previous FROM mart.visits_daily WHERE dt BETWEEN {from} AND {to}",
+      "kind": "heatmap",
+      "x": "hour",
+      "series": "weekday",
+      "y": [
+       "v"
+      ],
+      "lines": [
+       "v"
+      ]
      }
     ]
    }

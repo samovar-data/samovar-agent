@@ -120,7 +120,7 @@ class ChartLibrary:
 
     def bundle(self) -> ChartBundle:
         """The installed bundle, verified against the pin and the manifest before every chart (no cache: a copy
-        changed on disk after start is caught too; hashing ~0.7 MB is cheap)."""
+        changed on disk after start is caught too; hashing ~1.15 MB is cheap)."""
         missing = ChartLibraryMissing(
             f"Chart library {self._pin.name} {self._pin.version} is not installed: run `{self._hint}`."
         )

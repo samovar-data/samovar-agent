@@ -13,6 +13,7 @@ from mcp.types import CallToolResult
 from samovar_agent.adapters.document_source import FileDocumentSource, HttpDocumentSource
 from samovar_agent.composition import Application
 from samovar_agent.dashboards import rules
+from samovar_agent.domain import chart
 from samovar_agent.domain.dashboard import DashboardSchema
 from samovar_agent.ports.http import HttpResponse
 from samovar_agent.settings import DataMode
@@ -229,8 +230,8 @@ def test_the_limits_of_the_plugin_agree_with_the_platform_schema() -> None:
     assert [properties[name]["maxItems"] for name in ("widgets", "tabs", "filters", "datasets")] == [16, 6, 20, 4]
     assert f"До {rules.WIDGETS_MAX} без вкладок" in properties["widgets"]["description"]
     widget = SCHEMA_DOC["$defs"]["DashboardWidget"]["properties"]
-    assert ", ".join(rules.RIGHT_AXIS_KINDS) in widget["right_axis"]["description"]
-    assert ", ".join(rules.PERCENT_KINDS) in widget["percent"]["description"]
+    assert all(kind.value in widget["right_axis"]["description"] for kind in chart.RIGHT_AXIS_KINDS)
+    assert all(kind.value in widget["percent"]["description"] for kind in chart.PERCENT_KINDS)
     assert (
         "platform" not in SCHEMA_DOC.get("$comment", "").lower() or "dashboard_schema_fixture" in SCHEMA_DOC["$comment"]
     )

@@ -1,6 +1,6 @@
 {
   "name": "samovar-chart",
-  "version": "0.1.1",
-  "base_url": "https://global.s3.cloud.ru/samovar-data-static/samovar-chart/0.1.1/",
-  "manifest_sha256": "8d9436039a3b960b612b8b10976c58b974f29531ea96046b7aef239c2a95e749"
+  "version": "0.2.0",
+  "base_url": "https://storage.yandexcloud.net/samovar-static-2b5028/samovar-chart/0.2.0/",
+  "manifest_sha256": "5ba9e6e20010012b6418cf41d7b2d3811e285827cd7388d9ef8f577a905ca1a3"
 }
