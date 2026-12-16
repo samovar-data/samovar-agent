@@ -6,7 +6,7 @@ traffic last week?" and get a checked SQL query, a table, a chart and an export 
 The agent is a local [MCP](https://modelcontextprotocol.io) server plus skills. MVP: a Claude Code plugin. Planned:
 a Codex plugin over the same server and a chat in the Samovar Data cabinet.
 
-> **Status: 0.3.0.** The agent reads your data with your own read-only S3 key from the cabinet and the
+> **Status: 0.3.1.** The agent reads your data with your own read-only S3 key from the cabinet and the
 > table descriptions from the platform's public catalog; the platform needs no change for it.
 
 ## Русский кратко
@@ -27,14 +27,14 @@ a Codex plugin over the same server and a chat in the Samovar Data cabinet.
 ## Try it without a key (demo data)
 
 Set the plugin option "Data: platform or demo" to `demo` (or `SAMOVAR_DATA_MODE=demo`) and ask a question. The plugin
-downloads a public snapshot (about 3 MB) of **synthetic** Samovar Data, a made-up tea shop with Yandex Metrika and
-amoCRM over 120 days, checks its sha256, keeps it in the plugin data folder (it then works offline) and moves its dates
+downloads a public snapshot (about 4 MB) of **synthetic** Samovar Data, a made-up tea shop (the same data as the public SQL demo on the site:
+Yandex Metrika, amoCRM, a Google file and Huntflow) over 60 days, checks its sha256, keeps it in the plugin data folder (it then works offline) and moves its dates
 so that the latest day is yesterday. Answers are marked `data_mode: "demo"`. Example: *"Which campaign earns the most
 revenue per visit?"* Set the option back to `platform` and enter your S3 key to use your own data.
 
 Демо без ключа: выставьте опцию плагина «Data: platform or demo» в `demo` (или `SAMOVAR_DATA_MODE=demo`) и задайте
-вопрос. Плагин скачает открытый снимок (около 3 МБ) **синтетических** данных Samovar Data (вымышленный магазин чая:
-Яндекс Метрика и amoCRM за 120 дней), сверит sha256, сохранит его в папке данных плагина (дальше работает офлайн) и
+вопрос. Плагин скачает открытый снимок (около 4 МБ) **синтетических** данных Samovar Data (вымышленный магазин чая, те же
+данные, что в открытой SQL-демо на сайте: Яндекс Метрика, amoCRM, Google-файл и Huntflow за 60 дней), сверит sha256, сохранит его в папке данных плагина (дальше работает офлайн) и
 сдвинет даты так, чтобы последний день был вчерашним. Ответы помечены `data_mode: "demo"`. Для своих данных верните
 `platform` и введите S3-ключ.
 

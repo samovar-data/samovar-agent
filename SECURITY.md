@@ -46,11 +46,11 @@ version, the steps to reproduce and the impact. We acknowledge reports within a 
     format: public, no credentials, same host and client, the body is read as data and used only to check the
     specification locally; `make_dashboard` writes a file in the output folder and never calls a write route) and the configured S3
     endpoint (`s3.cloud.ru` by default) with the S3 key.
-  - demo mode only (`SAMOVAR_DATA_MODE=demo`): `samovar-demo.s3.cloud.ru`, one anonymous `GET /mapping/<sha256>.duckdb`
-    (about 3 MB of synthetic data, public read on `mapping/*` only, no credentials sent). The file name and the sha256
-    are pinned in the plugin (`demo-snapshot.json`); the body is hashed before anything is written, a mismatch is
-    refused, the file is cached under its hash (atomic rename), re-checked on every start and attached read-only with
-    file access limited to that folder, no extensions and no S3. The size is limited to 32 MB. A new snapshot is a
+  - demo mode only (`SAMOVAR_DATA_MODE=demo`): `samovar-demo-2b5028.storage.yandexcloud.net`, one anonymous `GET /mapping/<sha256>.duckdb.gz`
+    (about 4 MB gzipped, about 11 MB of synthetic data, public read on `mapping/*` only, no credentials sent). The file name and the sha256
+    are pinned in the plugin (`demo-snapshot.json`); the body is unpacked in memory (gzip, never more than 32 MB unpacked) and the unpacked bytes are hashed before
+    anything is written, a mismatch is refused, the file is cached under its hash (atomic rename), re-checked on every start and attached read-only with
+    file access limited to that folder, no extensions and no S3. The download is limited to 32 MB too. A new snapshot is a
     new plugin version.
   The plugin's own HTTP client and the S3 endpoint accept HTTPS only (plain HTTP only to a loopback host, for local
   development); the HTTP client never follows redirects. Nothing else is sent anywhere.

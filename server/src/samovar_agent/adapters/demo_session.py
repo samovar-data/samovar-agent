@@ -1,11 +1,13 @@
-"""DataSession over the public demo snapshot: a DuckDB file of synthetic Samovar Data (a tea shop: Yandex Metrika and
-amoCRM) downloaded once over HTTPS, checked against the pinned sha256 before it is used, and cached in the data
-folder. The views of the file shift every date by the DuckDB variable `demo_shift_days`, set here so that the last
-day of the snapshot is yesterday in the data's timezone. No key, no registration, no S3."""
+"""DataSession over the public demo snapshot: a DuckDB file of synthetic Samovar Data (a tea shop: Yandex Metrika,
+amoCRM, a Google file and Huntflow) downloaded once over HTTPS (stored gzipped, unpacked here under a size limit),
+checked against the pinned sha256 before it is used, and cached in the data folder. The views of the file shift every
+date by the DuckDB variable `demo_shift_days`, set here so that the last day of the snapshot is yesterday in the data's
+timezone. No key, no registration, no S3."""
 
 import hashlib
 import os
 import tempfile
+import zlib
 from datetime import date, timedelta
 from importlib import resources
 from pathlib import Path
@@ -20,6 +22,8 @@ from samovar_agent.settings import DataMode
 
 PIN_FILE = "demo-snapshot.json"
 SHA256 = r"^[0-9a-f]{64}$"
+MAX_SNAPSHOT_BYTES = 32 * 1024 * 1024  # of the unpacked file: a gzip bomb stops here
+GZIP = 16 + zlib.MAX_WBITS
 
 
 class DemoSnapshot(BaseModel):
@@ -37,7 +41,7 @@ class DemoSnapshot(BaseModel):
 
     @property
     def url(self) -> str:
-        return self.base_url + self.file
+        return self.base_url + self.file + ".gz"  # the bucket keeps only the gzipped file
 
     @classmethod
     def load(cls) -> "DemoSnapshot":
@@ -83,10 +87,26 @@ class DemoSessionProvider:
             if response.status == 404:
                 raise UpstreamError("The demo snapshot was removed from the storage: update the plugin.")
             raise UpstreamError(f"The demo snapshot is not available (HTTP {response.status}): try again later.")
-        if hashlib.sha256(response.body).hexdigest() != self._snapshot.sha256:
+        body = self._unpack(response.body)
+        if hashlib.sha256(body).hexdigest() != self._snapshot.sha256:
             raise UpstreamError("The downloaded demo snapshot does not match its pinned sha256: it was not used.")
         self._cache_dir.mkdir(parents=True, exist_ok=True)
         # A unique temporary name: two sessions starting together must not write the same partial file.
         with tempfile.NamedTemporaryFile(dir=self._cache_dir, suffix=".part", delete=False) as partial:
-            partial.write(response.body)
+            partial.write(body)
         os.replace(partial.name, path)
+
+    @staticmethod
+    def _unpack(packed: bytes) -> bytes:
+        unpacker = zlib.decompressobj(GZIP)
+        try:
+            body = unpacker.decompress(packed, MAX_SNAPSHOT_BYTES + 1)
+        except zlib.error as error:
+            raise UpstreamError("The demo snapshot is not a valid gzip file: it was not used.") from error
+        if len(body) > MAX_SNAPSHOT_BYTES:
+            raise UpstreamError(
+                f"The unpacked demo snapshot is larger than {MAX_SNAPSHOT_BYTES} bytes: it was not used."
+            )
+        if not unpacker.eof or unpacker.unused_data:  # cut short, empty or several gzip members
+            raise UpstreamError("The demo snapshot is not a complete gzip file: it was not used.")
+        return body

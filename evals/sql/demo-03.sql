@@ -1,3 +1,4 @@
+-- the window covers the whole 60-day snapshot
 SELECT utm_campaign, count(*) AS won, round(avg(date_diff('day', created_at, closed_at)), 1) AS avg_days_to_won
 FROM (
     SELECT *

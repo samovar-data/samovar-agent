@@ -24,6 +24,7 @@ from samovar_agent.service.data_day import DataDay
 from samovar_agent.settings import Limits
 from tests.conftest import REPO
 from tests.fakes.clock import FixedClock
+from tests.fakes.demo_snapshot import served
 from tests.fakes.http import FakeHttpClient
 from tests.sql_files import sql
 
@@ -40,7 +41,7 @@ def rows_of(engine_rows: tuple[tuple[object, ...], ...]) -> list[list[object]]:
 def test_every_demo_question_answers_as_recorded(catalog: Catalog, tmp_path: Path) -> None:
     assert SNAPSHOT_PATH is not None
     pin = DemoSnapshot.load()
-    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, Path(SNAPSHOT_PATH).read_bytes())})
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(Path(SNAPSHOT_PATH).read_bytes()))})
     document = json.loads(EVALS.read_text(encoding="utf-8"))
     today = datetime.fromisoformat(document["today"]).replace(tzinfo=UTC) + timedelta(hours=12)
     provider = DemoSessionProvider(pin, http, tmp_path / "demo", DataDay(FixedClock(today), "UTC", "UTC"))
@@ -67,7 +68,7 @@ def test_every_demo_question_answers_as_recorded(catalog: Catalog, tmp_path: Pat
 def test_demo_dates_end_yesterday_on_the_real_snapshot(catalog: Catalog, tmp_path: Path) -> None:
     assert SNAPSHOT_PATH is not None
     pin = DemoSnapshot.load()
-    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, Path(SNAPSHOT_PATH).read_bytes())})
+    http = FakeHttpClient({("GET", pin.url): HttpResponse(200, served(Path(SNAPSHOT_PATH).read_bytes()))})
     now = datetime(2027, 3, 1, 12, 0, tzinfo=UTC)
     provider = DemoSessionProvider(pin, http, tmp_path / "demo", DataDay(FixedClock(now), "UTC", "UTC"))
     queries = Queries.load()
