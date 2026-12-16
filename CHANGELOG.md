@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-16)
 
 - `make_chart`: new kinds `pie`, `donut`, `combo`, `funnel`, `heatmap`, `waterfall` and the fields `lines` (combo),
   `right_axis` (line, area, bar, combo) and `percent` (with `stacked`, for bar, barh, area), with the platform's rules
